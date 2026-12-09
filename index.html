@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-<title>조일고등학교 통합 캠퍼스 평면도 · 길안내 · 피난대피도 (v2.3.0)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-size='15' font-weight='bold'%3E조%3C/text%3E%3C/svg%3E">
+<title>조일고등학교 캠퍼스 지도 · 길안내 · 피난대피도</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b6cf6'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-size='15' font-weight='bold'%3E조%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #f1f5f9;
+    --bg: #f2f4f7;
     --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --border: #cbd5e1;
+    --surface-2: #f7f9fc;
+    --border: #e5e8eb;
     --wall: #334155;
     --beam: #0f172a;
-    --text: #0f172a;
-    --muted: #64748b;
-    --primary: #2563eb;
-    --primary-soft: #dbeafe;
+    --text: #191f28;
+    --muted: #6b7684;
+    --primary: #2b6cf6;
+    --primary-soft: #eaf1ff;
     --here: #ef4444;
-    --here-soft: #fee2e2;
-    --target: #16a34a;
-    --target-soft: #dcfce7;
+    --here-soft: #fff1f2;
+    --target: #10b981;
+    --target-soft: #ecfdf5;
     --evac: #15803d;
     --corridor: #f8fafc;
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
     --radius: 12px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.4;
@@ -37,43 +37,38 @@
   }
   body.evac-mode { background: #fef2f2; }
 
-  /* Header */
+  /* Header — slim Naver/Kakao map style */
   .topbar {
     position: sticky; top: 0; z-index: 60;
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
   }
   body.evac-mode .topbar { border-bottom: 2px solid #dc2626; }
   .topbar-inner {
-    max-width: 1460px; margin: 0 auto; padding: 11px 20px;
+    max-width: 1460px; margin: 0 auto; padding: 7px 18px;
     display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; }
   .brand-badge {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, #1d4ed8, #0284c7);
-    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, #2b6cf6, #1d57d8);
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    letter-spacing: -0.03em; flex-shrink: 0;
   }
   body.evac-mode .brand-badge { background: linear-gradient(135deg, #b91c1c, #dc2626); }
-  .brand h1 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; }
-  .brand p { font-size: 12px; color: var(--muted); }
-  .ver-pill {
-    font-size: 11.5px; font-weight: 700; color: #1d4ed8;
-    background: #dbeafe; padding: 2px 7px; border-radius: 999px;
-    vertical-align: middle; margin-left: 4px;
-  }
+  .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.025em; color: var(--text); }
 
   /* Search */
-  .search-wrap { position: relative; flex: 1 1 280px; max-width: 420px; }
+  .search-wrap { position: relative; flex: 1 1 260px; max-width: 440px; }
   .search-input {
-    width: 100%; padding: 9px 34px; border: 1.5px solid var(--border);
-    border-radius: 999px; font-size: 13.5px; outline: none;
-    background: var(--surface-2); transition: border-color .15s, background .15s;
+    width: 100%; padding: 7px 32px; border: 1px solid #dde2e8;
+    border-radius: 999px; font-size: 13px; outline: none;
+    background: #f3f5f8; color: var(--text); transition: border-color .15s, background .15s, box-shadow .15s;
   }
-  .search-input:focus { border-color: var(--primary); background: #fff; }
-  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 14px; }
+  .search-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(43, 108, 246, 0.12); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 13px; }
   .search-clear {
-    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
     border: none; background: none; color: var(--muted); cursor: pointer;
     font-size: 16px; display: none; padding: 2px 6px;
   }
@@ -81,83 +76,85 @@
   .search-dropdown {
     position: absolute; top: calc(100% + 6px); left: 0; right: 0;
     background: #fff; border: 1px solid var(--border); border-radius: 12px;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
     max-height: 360px; overflow-y: auto; display: none; z-index: 90;
   }
   .search-dropdown.open { display: block; }
   .search-item {
     padding: 9px 14px; cursor: pointer; display: flex;
     align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    border-bottom: 1px solid #f2f4f7; font-size: 13px;
   }
   .search-item:last-child { border-bottom: none; }
   .search-item:hover { background: var(--primary-soft); }
   .search-item .loc-pill {
     font-size: 11px; padding: 2px 8px; border-radius: 999px;
-    background: #e2e8f0; color: #334155; white-space: nowrap; font-weight: 600;
+    background: #eef1f5; color: #4e5968; white-space: nowrap; font-weight: 600;
   }
 
-  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .btn {
-    border: 1px solid var(--border); background: #fff; color: var(--text);
-    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid #dde2e8; background: #fff; color: #333d4b;
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     transition: all .15s; white-space: nowrap;
   }
-  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn:hover { background: #f7f9fc; border-color: #c5ccd6; }
   .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-evac { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
-  .btn-evac:hover { background: #fee2e2; border-color: #ef4444; }
-  .btn-evac-active { background: #dc2626; color: #fff; border-color: #b91c1c; box-shadow: 0 0 0 3px rgba(220,38,38,0.2); }
+  .btn-primary:hover { background: #1e5ae0; }
+  .btn-evac { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+  .btn-evac:hover { background: #ffe4e6; border-color: #fda4af; }
+  .btn-evac-active { background: #dc2626; color: #fff; border-color: #b91c1c; box-shadow: 0 0 0 3px rgba(220,38,38,0.18); }
   .btn-evac-active:hover { background: #b91c1c; }
   .btn-edit-active { background: #f59e0b; color: #fff; border-color: #d97706; }
   .btn-edit-active:hover { background: #d97706; }
   .btn-danger { color: #dc2626; border-color: #fecaca; background: #fff; }
   .btn-danger:hover { background: #fef2f2; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
 
-  .container { max-width: 1460px; margin: 0 auto; padding: 14px 20px 48px; }
+  .container { max-width: 1460px; margin: 0 auto; padding: 8px 18px 24px; }
 
-  /* Quick Bar */
+  /* Quick Bar — compact single-line strip */
   .quick-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-    margin-bottom: 12px; background: var(--surface);
-    padding: 9px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
+    margin-bottom: 7px; background: var(--surface);
+    padding: 5px 10px; border-radius: 11px; border: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
   }
-  .quick-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+  .quick-bar::-webkit-scrollbar { display: none; }
+  .quick-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 2px; flex-shrink: 0; }
   .chip {
-    border: 1px solid #cbd5e1; background: var(--surface-2);
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    cursor: pointer; color: #334155; transition: all .15s;
+    border: 1px solid #e5e8eb; background: #f7f9fc; flex-shrink: 0;
+    padding: 3.5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; color: #4e5968; transition: all .15s; white-space: nowrap;
   }
   .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
   .here-status {
-    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 700; color: #b91c1c; background: var(--here-soft);
-    padding: 4px 11px; border-radius: 999px; border: 1px solid #fca5a5;
-    cursor: pointer; transition: all .15s;
+    margin-left: auto; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    font-size: 11.5px; font-weight: 700; color: #be123c; background: var(--here-soft);
+    padding: 3.5px 10px; border-radius: 999px; border: 1px solid #fecdd3;
+    cursor: pointer; transition: all .15s; white-space: nowrap;
   }
-  .here-status:hover { background: #fee2e2; border-color: #ef4444; transform: translateY(-1px); }
+  .here-status:hover { background: #ffe4e6; border-color: #fda4af; }
 
-  /* Navigation */
+  /* Navigation — sleek segmented tabs */
   .nav-panel {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 12px;
+    gap: 8px; margin-bottom: 7px;
   }
   .building-tabs {
-    display: inline-flex; flex-wrap: wrap; background: #e2e8f0; padding: 4px; border-radius: 12px; gap: 4px;
+    display: inline-flex; flex-wrap: wrap; background: #e8ecf2; padding: 3px; border-radius: 10px; gap: 2px;
   }
   .b-tab {
-    border: none; background: transparent; padding: 8px 14px; border-radius: 9px;
-    font-size: 14px; font-weight: 800; color: #475569; cursor: pointer; transition: all .15s;
+    border: none; background: transparent; padding: 6px 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 700; color: #4e5968; cursor: pointer; transition: all .15s;
   }
-  .b-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
-  .floor-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .b-tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+  .floor-tabs { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .f-tab {
-    border: 1.5px solid var(--border); background: #fff;
-    padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 700;
-    color: #334155; cursor: pointer; transition: all .15s;
+    border: 1px solid #dde2e8; background: #fff;
+    padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    color: #4e5968; cursor: pointer; transition: all .15s;
   }
   .f-tab:hover { border-color: var(--primary); color: var(--primary); }
   .f-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -165,7 +162,7 @@
     display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 5px; vertical-align: middle;
   }
   .f-tab .dot-here { background: var(--here); box-shadow: 0 0 0 2px #fff; }
-  .f-tab .dot-target { background: #22c55e; box-shadow: 0 0 0 2px #fff; }
+  .f-tab .dot-target { background: #10b981; box-shadow: 0 0 0 2px #fff; }
 
   /* Evacuation Emergency Panel */
   .evac-panel {
@@ -222,55 +219,80 @@
   .edit-hint { color: #92400e; font-weight: 600; }
   .edit-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-  /* Campus Overview Card */
+  /* Campus Overview Card — clean map-first layout */
   .campus-card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; box-shadow: var(--shadow); padding: 18px 20px 20px;
+    border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px 10px;
   }
   .campus-head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    gap: 8px; margin-bottom: 8px; padding: 0 2px 7px; border-bottom: 1px solid #eff1f5;
   }
-  .campus-head h2 { font-size: 17px; font-weight: 900; }
-  .campus-head p { font-size: 12.5px; color: var(--muted); }
+  .campus-head h2 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
   .campus-svg-wrap {
-    width: 100%; max-width: 1120px; margin: 0 auto;
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+    width: 100%; margin: 0 auto;
+    background: #f1f3f6; border: 1px solid #e6eaf0; border-radius: 12px;
     overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+    display: flex; justify-content: center; align-items: flex-start;
   }
   .stage-zoom-wrap { position: relative; margin: 0 auto; }
   .floor-stage { transform-origin: top left; }
 
+  /* Collapsible bottom drawer for 16 places + building cards + legend */
+  .campus-drawer {
+    margin-top: 8px; border: 1px solid var(--border); border-radius: 11px;
+    background: #f8fafc; overflow: hidden;
+  }
+  .campus-drawer > summary {
+    list-style: none; cursor: pointer; padding: 8px 56px 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; font-weight: 700; color: #333d4b; user-select: none;
+  }
+  .campus-drawer > summary::-webkit-details-marker { display: none; }
+  .campus-drawer > summary:hover { background: #f1f4f9; }
+  .drawer-chevron { font-size: 11px; color: var(--muted); transition: transform .18s; }
+  .campus-drawer[open] .drawer-chevron { transform: rotate(180deg); }
+  .campus-drawer-body {
+    padding: 10px 12px 12px; border-top: 1px solid var(--border); background: #fff;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .campus-place-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .campus-legend-inline {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding-top: 8px; border-top: 1px solid #eff1f5; font-size: 11.5px; color: var(--muted);
+  }
+  body.view-campus .legend-bar { display: none; }
+
   /* Floating Touch Zoom Control */
   .zoom-dock {
     position: fixed; right: 16px; bottom: 20px; z-index: 80;
-    display: flex; flex-direction: column; gap: 4px;
-    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
-    border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 5px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    display: flex; flex-direction: column; gap: 3px;
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+    border: 1px solid #dde2e8; border-radius: 12px; padding: 4px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
   }
   .zoom-btn {
-    width: 38px; height: 36px; border: 1px solid #e2e8f0; border-radius: 9px;
-    background: #fff; color: #0f172a; font-size: 18px; font-weight: 800;
+    width: 36px; height: 34px; border: 1px solid #edf0f5; border-radius: 8px;
+    background: #fff; color: #191f28; font-size: 17px; font-weight: 700;
     cursor: pointer; display: grid; place-items: center; transition: all .12s;
   }
   .zoom-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
   .zoom-btn:active { transform: scale(0.94); }
-  .zoom-btn.zoom-label { font-size: 10.5px; font-weight: 800; height: 28px; color: #334155; background: #f8fafc; }
-  body.evac-mode .campus-svg-wrap { background: #fffbeb; border-color: #fca5a5; }
-  .campus-bldg { cursor: pointer; transition: filter .15s, transform .15s; }
-  .campus-bldg:hover { filter: brightness(0.95) drop-shadow(0 4px 10px rgba(37, 99, 235, 0.2)); }
+  .zoom-btn.zoom-label { font-size: 10.5px; font-weight: 800; height: 26px; color: #4e5968; background: #f7f9fc; }
+  body.evac-mode .campus-svg-wrap { background: #fffbf5; border-color: #fecaca; }
+  .campus-bldg { cursor: pointer; transition: filter .15s; }
+  .campus-bldg:hover { filter: brightness(0.97) drop-shadow(0 3px 8px rgba(43, 108, 246, 0.16)); }
   .campus-cards-grid {
-    margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px;
   }
   .campus-mini-card {
-    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
     background: var(--surface-2); cursor: pointer; transition: all .15s;
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; gap: 3px;
   }
   .campus-mini-card:hover { border-color: var(--primary); background: #fff; box-shadow: var(--shadow); }
-  .campus-mini-card h3 { font-size: 14px; font-weight: 800; color: var(--text); }
-  .campus-mini-card p { font-size: 12px; color: var(--muted); }
+  .campus-mini-card h3 { font-size: 13px; font-weight: 800; color: var(--text); }
+  .campus-mini-card p { font-size: 11.5px; color: var(--muted); }
 
   /* Floor Cards */
   .floors-stack { display: flex; flex-direction: column; gap: 20px; }
@@ -499,82 +521,91 @@
 
   /* Mobile Portrait & Small Screens */
   @media (max-width: 768px) {
-    .topbar-inner { padding: 8px 12px; gap: 7px; }
-    .brand { gap: 8px; flex: 1 1 0; min-width: 0; }
-    .brand > div { min-width: 0; overflow: hidden; }
-    .brand-badge { width: 30px; height: 30px; font-size: 13px; border-radius: 8px; flex-shrink: 0; }
+    .topbar-inner { padding: 7px 12px; gap: 6px; }
+    .brand { gap: 7px; flex: 1 1 0; min-width: 0; }
+    .brand-badge { width: 28px; height: 28px; font-size: 12px; border-radius: 8px; flex-shrink: 0; }
     .brand h1 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand p, .ver-pill { display: none; }
     .top-actions { gap: 5px; flex-shrink: 0; }
-    .top-actions .btn { padding: 6px 9px; font-size: 12px; }
+    .top-actions .btn { padding: 5px 9px; font-size: 12px; }
     #btnPrint { display: none; }
     .search-wrap { order: 3; flex: 1 0 100%; max-width: 100%; }
-    .search-input { padding: 8px 34px; font-size: 16px; }
-    .container { padding: 10px 10px 76px; }
+    .search-input { padding: 7px 32px; font-size: 16px; }
+    .container { padding: 7px 10px 72px; }
 
-    .quick-bar { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-    .quick-bar::-webkit-scrollbar { display: none; }
+    .quick-bar { padding: 6px 8px; gap: 5px; margin-bottom: 6px; }
     .quick-label { display: none; }
-    .quick-bar .chip { flex-shrink: 0; padding: 6px 11px; font-size: 12.5px; }
-    .here-status { order: -1; margin-left: 0; flex-shrink: 0; padding: 6px 11px; font-size: 12px; }
+    .quick-bar .chip { padding: 4.5px 10px; font-size: 12px; }
+    .here-status { order: -1; margin-left: 0; padding: 4.5px 10px; font-size: 11.5px; }
 
-    .nav-panel { gap: 7px; margin-bottom: 10px; }
+    .nav-panel { gap: 5px; margin-bottom: 6px; }
     .building-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .building-tabs::-webkit-scrollbar { display: none; }
-    .b-tab { flex-shrink: 0; white-space: nowrap; padding: 7px 11px; font-size: 13px; }
+    .b-tab { flex-shrink: 0; white-space: nowrap; padding: 6px 10px; font-size: 12.5px; }
     .floor-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; width: 100%; scrollbar-width: none; }
     .floor-tabs::-webkit-scrollbar { display: none; }
-    .f-tab { flex-shrink: 0; white-space: nowrap; padding: 6px 11px; font-size: 12.5px; }
+    .f-tab { flex-shrink: 0; white-space: nowrap; padding: 5px 10px; font-size: 12px; }
+    body.view-campus #floorTabs { display: none; }
 
-    .campus-card, .floor-card { padding: 10px 10px 14px; border-radius: 12px; }
-    .campus-head { margin-bottom: 8px; padding-bottom: 8px; gap: 6px; }
-    .campus-head h2 { font-size: 15px; }
-    .campus-head p { font-size: 11.5px; }
-    .campus-cards-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .campus-mini-card { padding: 10px; }
-    .campus-mini-card h3 { font-size: 13px; }
+    .campus-card, .floor-card { padding: 8px 8px 10px; border-radius: 13px; }
+    .campus-head { margin-bottom: 6px; padding-bottom: 6px; gap: 6px; }
+    .campus-head h2 { font-size: 13.5px; }
+    .campus-head > div { display: none !important; }
+    .campus-drawer > summary { padding: 8px 12px; }
+    .campus-cards-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .campus-mini-card { padding: 9px; }
+    .campus-mini-card h3 { font-size: 12.5px; }
     .campus-mini-card p { font-size: 11px; }
 
-    .guide-banner { padding: 9px 11px; gap: 8px; }
+    .guide-banner { padding: 8px 10px; gap: 6px; margin-bottom: 8px; }
     .guide-steps { font-size: 12px; gap: 5px; }
     .evac-header { padding: 9px 12px; }
-    .evac-header h2 { font-size: 14px; }
+    .evac-header h2 { font-size: 13.5px; }
     .evac-body { padding: 10px 12px; }
     .legend-bar { padding: 9px 11px; gap: 8px; font-size: 11px; }
     .legend-note { margin-left: 0; font-size: 11px; }
     .zoom-dock { right: 10px; bottom: 14px; padding: 4px; }
-    .zoom-btn { width: 40px; height: 38px; }
+    .zoom-btn { width: 38px; height: 36px; }
+  }
+
+  /* Mobile Portrait: fill remaining screen height so no awkward blank void below card */
+  @media (max-width: 768px) and (orientation: portrait) {
+    body.view-campus .container { padding-bottom: 12px; }
+    .campus-card {
+      display: flex; flex-direction: column;
+      min-height: calc(100vh - 194px);
+      min-height: calc(100dvh - 194px);
+    }
+    .campus-svg-wrap { flex: 1; }
+    .campus-svg-wrap svg { margin: auto; }
+    body.view-campus .zoom-dock { right: 16px; bottom: 68px; }
   }
 
   /* Mobile Landscape (short viewport height: maximize map space!) */
   @media (max-height: 500px) and (orientation: landscape) {
     .topbar { position: static; }
-    .topbar-inner { padding: 6px 12px; gap: 6px; flex-wrap: nowrap; }
-    .brand-badge { width: 26px; height: 26px; font-size: 12px; }
-    .brand h1 { font-size: 13.5px; }
-    .brand p, .ver-pill, #btnPrint, .quick-label { display: none; }
+    .topbar-inner { padding: 5px 12px; gap: 6px; flex-wrap: nowrap; }
+    .brand-badge { width: 26px; height: 26px; font-size: 11.5px; }
+    .brand h1 { font-size: 13px; }
+    #btnPrint, .quick-label { display: none; }
     .search-wrap { flex: 1 1 200px; order: 0; }
-    .search-input { padding: 6px 30px; font-size: 13px; }
-    .top-actions .btn { padding: 5px 8px; font-size: 11.5px; }
-    .container { padding: 8px 12px 56px; }
-    .quick-bar { padding: 6px 10px; margin-bottom: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .quick-bar::-webkit-scrollbar { display: none; }
-    .quick-bar .chip, .here-status { flex-shrink: 0; }
+    .search-input { padding: 5px 28px; font-size: 13px; }
+    .top-actions .btn { padding: 4px 8px; font-size: 11.5px; }
+    .container { padding: 6px 12px 48px; }
+    .quick-bar { padding: 4px 8px; margin-bottom: 5px; }
     .here-status { order: -1; margin-left: 0; }
-    .nav-panel { margin-bottom: 8px; flex-wrap: nowrap; gap: 8px; }
+    .nav-panel { margin-bottom: 5px; flex-wrap: nowrap; gap: 8px; }
     .building-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
     .building-tabs::-webkit-scrollbar { display: none; }
-    .b-tab { flex-shrink: 0; white-space: nowrap; padding: 6px 10px; font-size: 12.5px; }
-    .campus-card, .floor-card { padding: 10px 12px; }
-    .campus-head { margin-bottom: 8px; padding-bottom: 6px; }
-    .campus-head p { display: none; }
+    .b-tab { flex-shrink: 0; white-space: nowrap; padding: 5px 9px; font-size: 12px; }
+    .campus-card, .floor-card { padding: 8px 10px; }
+    .campus-head { margin-bottom: 6px; padding-bottom: 5px; }
     .zoom-dock { flex-direction: row; right: 10px; bottom: 10px; }
     .zoom-btn { width: 34px; height: 32px; font-size: 16px; }
     .zoom-btn.zoom-label { width: 44px; height: 32px; }
   }
 
   @media print {
-    .topbar, .quick-bar, .edit-bar, .guide-banner .btn, .floor-card-header .btn, .campus-cards-grid, .zoom-dock { display: none !important; }
+    .topbar, .quick-bar, .edit-bar, .guide-banner .btn, .floor-card-header .btn, .campus-drawer, .zoom-dock { display: none !important; }
     body { background: #fff !important; }
     .floor-card, .campus-card { box-shadow: none; break-inside: avoid; }
   }
@@ -586,15 +617,12 @@
   <div class="topbar-inner">
     <div class="brand">
       <div class="brand-badge">조일</div>
-      <div>
-        <h1>조일고등학교 통합 캠퍼스 평면도 <span class="ver-pill">v2.3.0</span></h1>
-        <p>전체 배치도 · 본관/관리/실습동 길안내 · 화재 피난 대피도</p>
-      </div>
+      <h1>조일고등학교 캠퍼스 지도</h1>
     </div>
 
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" class="search-input" type="text" placeholder="전체 건물 교실·실습실 검색 (예: 행정실, VR클래스, 급식실, 항공1-1)" autocomplete="off">
+      <input id="searchInput" class="search-input" type="text" placeholder="교실·실습실·시설 검색 (예: 행정실, VR클래스, 급식실)" autocomplete="off">
       <button id="searchClear" class="search-clear" title="검색어 지우기">×</button>
       <div id="searchDropdown" class="search-dropdown"></div>
     </div>
@@ -4329,6 +4357,7 @@ function computeEvacuation(wsGeom) {
 function renderAll() {
   document.body.classList.toggle("edit-mode", state.editMode && !state.evacMode);
   document.body.classList.toggle("evac-mode", state.evacMode);
+  document.body.classList.toggle("view-campus", state.view === "campus");
   renderHeaderStatus();
   renderBuildingTabs();
   renderFloorTabs();
@@ -4351,9 +4380,22 @@ function applyZoom() {
   const lbl = document.getElementById("btnZoomReset");
   if (lbl) lbl.textContent = Math.round(z * 100) + "%";
 
-  const campusSvg = document.querySelector("#campusSvgHost svg");
-  if (campusSvg) {
-    campusSvg.style.width = Math.round(z * 100) + "%";
+  const host = document.getElementById("campusSvgHost");
+  const campusSvg = host?.querySelector("svg");
+  if (campusSvg && host) {
+    // Fit entire campus (1066x832) inside first viewport on both PC & mobile without bottom cutoff
+    const ratio = 1066 / 832;
+    const hostRect = host.getBoundingClientRect();
+    const bottomReserve = window.innerWidth <= 768 ? 58 : 66;
+    const minH = window.innerWidth <= 768 ? 240 : 380;
+    const availH = Math.max(minH, window.innerHeight - hostRect.top - bottomReserve);
+    const availW = Math.max(260, host.clientWidth - 2);
+    const fitW = Math.min(availW, Math.floor(availH * ratio));
+    const targetW = Math.round(fitW * z);
+    campusSvg.style.width = targetW + "px";
+    campusSvg.style.height = "auto";
+    campusSvg.style.flexShrink = "0";
+    host.style.justifyContent = targetW > availW ? "flex-start" : "center";
     return;
   }
   document.querySelectorAll("#mainViewport .floor-stage").forEach(stage => {
@@ -4497,52 +4539,67 @@ function renderCampusOverview(vp, wf, evac) {
   card.className = "campus-card";
   card.innerHTML = `
     <div class="campus-head">
-      <div>
-        <h2>${state.evacMode ? "🚨 조일고등학교 전체 화재 피난 대피도 (1차 집결지: 운동장)" : "🗺 조일고등학교 전체 캠퍼스 배치도"}</h2>
-        <p>${state.evacMode ? "각 건물에서 초록 피난 화살표를 따라 운동장 중앙(1차 대피 집결지)으로 신속히 대피하세요." : "지도에서 현재 있는 건물·장소를 클릭해 📍 현위치로 지정한 뒤, 상단 검색창에서 목적지를 검색하세요. (층별 평면도: 상단 탭 또는 건물 더블클릭)"}</p>
-      </div>
+      <h2>${state.evacMode ? "🚨 전체 화재 피난 대피도 (1차 집결지: 운동장)" : "조일고등학교 전체 캠퍼스 배치도"}</h2>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="btn btn-sm btn-primary" data-goto="combined">🏫 본관+관리동</button>
         <button class="btn btn-sm btn-primary" data-goto="workshop">🏭 실습동</button>
       </div>
     </div>
     <div class="campus-svg-wrap" id="campusSvgHost"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin:10px 0 4px;font-size:12px;font-weight:700;color:#334155;">
-      <button class="chip" data-goto="combined"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">1</span>본관동</button>
-      <button class="chip" data-goto="admin"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">2</span>관리동</button>
-      <button class="chip" data-goto="workshop"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">3</span>실습동</button>
-      <button class="chip" data-pick-room="c-cafeteria"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">4</span>급식실·강당</button>
-      <button class="chip" data-pick-room="c-field"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">5</span>운동장</button>
-      <button class="chip" data-pick-room="c-jokgu"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">6</span>족구장</button>
-      <button class="chip" data-pick-room="c-pavilion"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">7</span>정자</button>
-      <button class="chip" data-pick-room="c-octagon"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">8</span>팔각정</button>
-      <button class="chip" data-pick-room="c-recycle"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font-size:10.5px;margin-right:4px;">9</span>분리수거장</button>
-      <button class="chip" data-pick-room="c-gate">🏫 교문</button>
-      <button class="chip" data-pick-room="c-park-n">🅿️ 북측 주차장</button>
-      <button class="chip" data-pick-room="c-park-ev">⚡ 전기차 주차장</button>
-      <button class="chip" data-pick-room="c-park-s">🅿️ 남측 주차장</button>
-      <button class="chip" data-pick-room="c-jet">✈️ 전투기 전시장</button>
-      <button class="chip" data-pick-room="c-guard">수위실</button>
-      <button class="chip" data-pick-room="c-storage">창고</button>
-    </div>
-    <div class="campus-cards-grid">
-      <div class="campus-mini-card" data-goto="combined">
-        <h3>🏫 본관동 · 관리동 (1~4층)</h3>
-        <p>교실 · 행정실 · 교무실 · 교장실 · 보건실 · 도서관 · 뷰티실습실</p>
+    <details class="campus-drawer">
+      <summary>
+        <span>📍 전체 시설 바로가기 (16) · 건물 안내 · 범례</span>
+        <span class="drawer-chevron">▾</span>
+      </summary>
+      <div class="campus-drawer-body">
+        <div class="campus-place-chips">
+          <button class="chip" data-goto="combined">🏫 본관동</button>
+          <button class="chip" data-goto="admin">🏢 관리동</button>
+          <button class="chip" data-goto="workshop">🏭 실습동</button>
+          <button class="chip" data-pick-room="c-cafeteria">🍽 급식실·강당</button>
+          <button class="chip" data-pick-room="c-field">⚽ 운동장</button>
+          <button class="chip" data-pick-room="c-jokgu">🏐 족구장</button>
+          <button class="chip" data-pick-room="c-pavilion">🛖 정자</button>
+          <button class="chip" data-pick-room="c-octagon">🏯 팔각정</button>
+          <button class="chip" data-pick-room="c-recycle">♻ 분리수거장</button>
+          <button class="chip" data-pick-room="c-gate">🚪 교문</button>
+          <button class="chip" data-pick-room="c-park-n">🅿️ 북측 주차장</button>
+          <button class="chip" data-pick-room="c-park-ev">⚡ 전기차 주차장</button>
+          <button class="chip" data-pick-room="c-park-s">🅿️ 남측 주차장</button>
+          <button class="chip" data-pick-room="c-jet">✈️ 전투기 전시장</button>
+          <button class="chip" data-pick-room="c-guard">수위실</button>
+          <button class="chip" data-pick-room="c-storage">창고</button>
+        </div>
+        <div class="campus-cards-grid">
+          <div class="campus-mini-card" data-goto="combined">
+            <h3>🏫 본관동 · 관리동 (1~4층)</h3>
+            <p>교실 · 행정실 · 교무실 · 교장실 · 보건실 · 도서관 · 뷰티실습실</p>
+          </div>
+          <div class="campus-mini-card" data-goto="workshop">
+            <h3>🏭 실습동 (1~3층)</h3>
+            <p>항공정비 · 기계/선반/밀링 · 소방안전 · VR클래스 · 취업지원실 · 용접실</p>
+          </div>
+          <div class="campus-mini-card" data-pick-room="c-cafeteria">
+            <h3>🍽 1층 급식실 · 🏀 2층 강당</h3>
+            <p>운동장 동쪽 별관 — 클릭해 현위치 지정 및 길안내</p>
+          </div>
+          <div class="campus-mini-card" id="miniEvacBtn" style="border-color:#fecdd3;background:#fff1f2;">
+            <h3 style="color:#be123c;">🚨 화재 피난 대피 경로</h3>
+            <p style="color:#9f1239;">현위치 기준 최단 비상구·계단 및 운동장 집결 동선</p>
+          </div>
+        </div>
+        <div class="campus-legend-inline">
+          <span class="legend-item"><span class="swatch" style="background:#e4e6ea;border-color:#cfd4dc;"></span>차량·보행 겸용 도로</span>
+          <span class="legend-item"><span class="swatch" style="background:#f7f1df;border-color:#dfd1ae;"></span>보행 통로</span>
+          <span class="legend-item"><span class="swatch" style="background:#d8e6fa;border-color:#93b4e6;"></span>일반 주차장</span>
+          <span class="legend-item"><span class="swatch" style="background:#d3f1e1;border-color:#6cc49b;"></span>전기차 주차장</span>
+          <span class="legend-item"><span style="color:#ea8c55;font-size:11px;line-height:1;">▼</span>건물 출입구</span>
+          <span class="legend-item"><span style="color:#2fa36b;font-size:11px;line-height:1;">▶</span>비상 출입구</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--here);border-color:var(--here);"></span>현위치</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--target);border-color:var(--target);"></span>목적지 / 피난동선</span>
+        </div>
       </div>
-      <div class="campus-mini-card" data-goto="workshop">
-        <h3>🏭 실습동 (1~3층)</h3>
-        <p>항공정비 · 기계/선반/밀링 · 소방안전 · VR클래스 · 취업지원실 · 용접실</p>
-      </div>
-      <div class="campus-mini-card" data-pick-room="c-cafeteria">
-        <h3>🍽 1층 급식실 · 🏀 2층 강당</h3>
-        <p>운동장 동쪽(오른쪽) 별관 건물 — 클릭해 길안내 시작</p>
-      </div>
-      <div class="campus-mini-card" id="miniEvacBtn" style="border-color:#fca5a5;background:#fef2f2;">
-        <h3 style="color:#b91c1c;">🚨 화재 피난 대피 경로 보기</h3>
-        <p style="color:#991b1b;">현위치 기준 최단 비상구·계단 및 운동장 집결 동선 확인</p>
-      </div>
-    </div>
+    </details>
   `;
 
   card.querySelectorAll("[data-goto]").forEach(el => {
@@ -4599,16 +4656,12 @@ function renderCampusOverview(vp, wf, evac) {
       </g>`;
   };
 
-  // 건축 배치도 표준 출입구 기호 (진입 방향 삼각형 + 간결한 층수 태그)
-  const drawCampusDoor = (x, y, dir, label, lx, ly, kind = "normal") => {
+  // 미니멀 출입구 기호 (배지 없이 진입 방향 삼각형만 깔끔하게 표시)
+  const drawCampusDoor = (x, y, dir, kind = "normal") => {
     const isMain = kind === "main", isEmerg = kind === "emerg";
-    const fill = isEmerg ? "#16a34a" : (isMain ? "#dc2626" : "#f97316");
-    const txtColor = isEmerg ? "#166534" : (isMain ? "#991b1b" : "#9a3412");
-    const pillBg = isEmerg ? "#f0fdf4" : (isMain ? "#fef2f2" : "#ffffff");
-    const pillStroke = isEmerg ? "#16a34a" : (isMain ? "#dc2626" : "#fb923c");
-    const s = isMain ? 7.5 : 6.2; // 반폭
-    const h = isMain ? 10 : 8.5;  // 삼각형 높이
-    // 일반/주출입구: 건물 안쪽을 가리키는 삼각형 / 비상 출입구: 바깥쪽 대피 방향
+    const fill = isEmerg ? "#2fa36b" : (isMain ? "#e05252" : "#ea8c55");
+    const s = isMain ? 6.2 : 5.0;
+    const h = isMain ? 8.5 : 7.0;
     let pts = "";
     if (isEmerg) {
       if (dir === "right") pts = `${x + 2},${y - s} ${x + 2 + h},${y} ${x + 2},${y + s}`;
@@ -4621,32 +4674,23 @@ function renderCampusOverview(vp, wf, evac) {
       if (dir === "left")  pts = `${x - h - 1},${y - s} ${x - h - 1},${y + s} ${x - 1},${y}`;
       if (dir === "right") pts = `${x + h + 1},${y - s} ${x + h + 1},${y + s} ${x + 1},${y}`;
     }
-    const w = Math.max(28, label.length * 10 + 12);
-    return `<g pointer-events="none" filter="url(#softShadow)">
-      <polygon points="${pts}" fill="${fill}" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="${lx - w / 2}" y="${ly - 8}" width="${w}" height="16" rx="8" fill="${pillBg}" stroke="${pillStroke}" stroke-width="1.1" opacity="0.96"/>
-      <text x="${lx}" y="${ly + 3.3}" text-anchor="middle" fill="${txtColor}" font-size="9.5" font-weight="800">${escapeHtml(label)}</text>
-    </g>`;
+    return `<polygon pointer-events="none" points="${pts}" fill="${fill}" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>`;
   };
   const campusDoorsSvg = [
-    // 실습동 (1층 북측, 2층 서측, 3층 남측)
-    drawCampusDoor(532, 114, "up",    "1층",     555, 104),
-    drawCampusDoor(175, 146, "left",  "2층",     196, 146),
-    drawCampusDoor(532, 174, "down",  "3층",     532, 204),
-    // 1층 급식실 · 2층 강당 (동측 비상 출입구, 남측 구름다리 출입구)
-    drawCampusDoor(942, 304, "right", "2층 비상", 906, 304, "emerg"),
-    drawCampusDoor(891, 438, "down",  "2층",     891, 424),
-    // 본관동 (좌측 1층, 중앙 1층 주출입구, 우측 구름다리 1층)
-    drawCampusDoor(258, 492, "up",    "1층",     258, 507),
-    drawCampusDoor(612, 492, "up",    "1층 중앙", 612, 512, "main"),
-    drawCampusDoor(891, 490, "up",    "1층",     891, 506),
-    // 관리동 (좌측 1층, 우하단 1층)
-    drawCampusDoor(261, 610, "left",  "1층",     282, 610),
-    drawCampusDoor(598, 636, "down",  "1층",     630, 634)
+    drawCampusDoor(532, 114, "up"),
+    drawCampusDoor(175, 146, "left"),
+    drawCampusDoor(532, 174, "down"),
+    drawCampusDoor(942, 304, "right", "emerg"),
+    drawCampusDoor(891, 438, "down"),
+    drawCampusDoor(258, 492, "up"),
+    drawCampusDoor(612, 492, "up", "main"),
+    drawCampusDoor(891, 490, "up"),
+    drawCampusDoor(261, 610, "left"),
+    drawCampusDoor(598, 636, "down")
   ].join("");
 
-  // 2.5D 조감도 헬퍼: 창문 격자, 수목(나무), 번호 배지
-  const drawWinGrid = (x, y, w, h, rows, cols, fill = "#bae6fd", stroke = "#1e3a8a") => {
+  // 은은한 2.5D 창문 격자
+  const drawWinGrid = (x, y, w, h, rows, cols, fill = "#e2ecfa", stroke = "#9bb3da") => {
     const padX = 4, padY = 3, gx = 3, gy = 2.2;
     const ww = (w - padX * 2 - gx * (cols - 1)) / cols;
     const wh = (h - padY * 2 - gy * (rows - 1)) / rows;
@@ -4654,21 +4698,17 @@ function renderCampusOverview(vp, wf, evac) {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const wx = x + padX + c * (ww + gx), wy = y + padY + r * (wh + gy);
-        out += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${ww.toFixed(1)}" height="${wh.toFixed(1)}" rx="0.8" fill="${fill}" stroke="${stroke}" stroke-width="0.45" opacity="0.92"/>`;
+        out += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${ww.toFixed(1)}" height="${wh.toFixed(1)}" rx="0.8" fill="${fill}" stroke="${stroke}" stroke-width="0.4" opacity="0.9"/>`;
       }
     }
     return out;
   };
-  const drawNumBadge = (x, y, num) => `
-    <g filter="url(#softShadow)">
-      <circle cx="${x}" cy="${y}" r="10.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
-      <text x="${x}" y="${y + 3.8}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">${num}</text>
-    </g>`;
 
-  // 주차장 구획선 일러스트 헬퍼 (파란색 일반주차 / 녹색 전기차 주차장)
+  // 파스텔 주차장 구획선 헬퍼
   const drawParkingBay = (x, y, count, sw, sh, horiz = true, kind = "normal", pickId = "c-park-n", label = "") => {
-    const fill = kind === "ev" ? "#22c55e" : "#3b82f6";
-    const stroke = kind === "ev" ? "#15803d" : "#1e40af";
+    const fill = kind === "ev" ? "#d3f1e1" : "#d8e6fa";
+    const stroke = kind === "ev" ? "#6cc49b" : "#93b4e6";
+    const txtColor = kind === "ev" ? "#1f6e4b" : "#2e548a";
     const totalW = horiz ? count * sw : sw;
     const totalH = horiz ? sh : count * sh;
     let lines = "";
@@ -4678,31 +4718,24 @@ function renderCampusOverview(vp, wf, evac) {
         : `<line x1="${x}" y1="${(y + i * sh).toFixed(1)}" x2="${x + sw}" y2="${(y + i * sh).toFixed(1)}"/>`;
     }
     const lblSvg = label
-      ? `<rect x="${(x + totalW / 2 - (label.length * 4.4 + 8)).toFixed(1)}" y="${(y + totalH / 2 - 7.5).toFixed(1)}" width="${(label.length * 8.8 + 16).toFixed(1)}" height="15" rx="7.5" fill="rgba(255,255,255,0.93)" stroke="${stroke}" stroke-width="1"/>
-         <text x="${(x + totalW / 2).toFixed(1)}" y="${(y + totalH / 2 + 3.2).toFixed(1)}" text-anchor="middle" fill="${stroke}" font-size="9" font-weight="900">${label}</text>`
+      ? `<rect x="${(x + totalW / 2 - (label.length * 4.2 + 8)).toFixed(1)}" y="${(y + totalH / 2 - 7.5).toFixed(1)}" width="${(label.length * 8.4 + 16).toFixed(1)}" height="15" rx="7.5" fill="rgba(255,255,255,0.92)" stroke="${stroke}" stroke-width="0.9"/>
+         <text x="${(x + totalW / 2).toFixed(1)}" y="${(y + totalH / 2 + 3.1).toFixed(1)}" text-anchor="middle" fill="${txtColor}" font-size="9" font-weight="800">${label}</text>`
       : "";
     return `<g class="campus-bldg" data-campus-pick="${pickId}">
-      <rect x="${x}" y="${y}" width="${totalW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
-      <g stroke="rgba(255,255,255,0.82)" stroke-width="1.1">${lines}</g>
+      <rect x="${x}" y="${y}" width="${totalW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>
+      <g stroke="rgba(255,255,255,0.88)" stroke-width="1">${lines}</g>
       ${lblSvg}
     </g>`;
   };
   const parkingSvg = [
-    // 북측 주차장 상단 (일반 14면 + 전기차 3면)
-    drawParkingBay(184, -22, 14, 20.5, 28, true, "normal", "c-park-n", "🅿️ 일반 주차장"),
-    drawParkingBay(476, -22, 3,  20.5, 28, true, "ev",     "c-park-ev", "⚡ 전기차"),
-    // 북측 주차장 하단 (실습동 보행통로 위 일반 17면)
-    drawParkingBay(184, 63,  17, 20.5, 28, true, "normal", "c-park-n", "🅿️ 일반 주차장"),
-    // 남측 관리동 아래 상단 주차장 (일반 15면)
-    drawParkingBay(264, 640, 15, 20.5, 28, true, "normal", "c-park-s", "🅿️ 일반 주차장"),
-    // 남측 도로 아래 하단 주차장 (일반 15면)
-    drawParkingBay(264, 724, 15, 20.5, 28, true, "normal", "c-park-s", "🅿️ 일반 주차장"),
-    // 관리동 좌측 소규모 주차 구역 (세로 2단 + 하부 세로 2면)
+    drawParkingBay(184, -22, 14, 20.5, 28, true, "normal", "c-park-n", "P 주차장"),
+    drawParkingBay(476, -22, 3,  20.5, 28, true, "ev",     "c-park-ev", "⚡ EV"),
+    drawParkingBay(184, 63,  17, 20.5, 28, true, "normal", "c-park-n"),
+    drawParkingBay(264, 640, 15, 20.5, 28, true, "normal", "c-park-s", "P 주차장"),
+    drawParkingBay(264, 724, 15, 20.5, 28, true, "normal", "c-park-s"),
     drawParkingBay(216, 566, 2,  40, 14, false, "normal", "c-park-s"),
     drawParkingBay(234, 628, 2,  24, 19, false, "normal", "c-park-s"),
-    // 서측 도로 바깥쪽 하단 세로 주차 구역 (4면)
     drawParkingBay(84,  596, 4,  24, 22, false, "normal", "c-park-s"),
-    // 남서측 모서리 하단 주차 구역 (5면)
     drawParkingBay(108, 724, 5,  21, 28, true,  "normal", "c-park-s")
   ].join("");
 
@@ -4710,322 +4743,261 @@ function renderCampusOverview(vp, wf, evac) {
   const targetSub = target ? (target.buildingKey === "campus" ? target.room.name : `${target.building.name} ${target.floor.label}`) : "";
 
   card.querySelector("#campusSvgHost").innerHTML = `
-    <svg viewBox="0 -68 1160 842" style="width:100%;height:auto;display:block;">
+    <svg viewBox="44 -68 1066 832" style="width:100%;height:auto;display:block;">
       <defs>
         <filter id="bldgShadow" x="-10%" y="-10%" width="125%" height="130%">
-          <feDropShadow dx="3" dy="5" stdDeviation="3.5" flood-color="#0f172a" flood-opacity="0.22"/>
+          <feDropShadow dx="1.5" dy="3" stdDeviation="3" flood-color="#334155" flood-opacity="0.11"/>
         </filter>
         <filter id="softShadow" x="-15%" y="-15%" width="135%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.22"/>
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#334155" flood-opacity="0.10"/>
         </filter>
-        <pattern id="turfPattern" width="28" height="28" patternUnits="userSpaceOnUse">
-          <rect width="14" height="28" fill="${state.evacMode ? '#bbf7d0' : '#c6f6d5'}"/>
-          <rect x="14" width="14" height="28" fill="${state.evacMode ? '#a7f3d0' : '#d5f9e0'}"/>
+        <pattern id="turfPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+          <rect width="16" height="32" fill="${state.evacMode ? '#d4f3dd' : '#e1f2e5'}"/>
+          <rect x="16" width="16" height="32" fill="${state.evacMode ? '#ddf7e5' : '#e8f6ec'}"/>
         </pattern>
         <linearGradient id="roofMain" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#4f46e5"/>
-          <stop offset="100%" stop-color="#312e81"/>
+          <stop offset="0%" stop-color="#7c96c9"/>
+          <stop offset="100%" stop-color="#5e7ab3"/>
         </linearGradient>
         <linearGradient id="roofAdmin" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#14b8a6"/>
-          <stop offset="100%" stop-color="#0f766e"/>
+          <stop offset="0%" stop-color="#6cb5a8"/>
+          <stop offset="100%" stop-color="#4e9a8d"/>
         </linearGradient>
         <linearGradient id="roofWorkshop" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3b82f6"/>
-          <stop offset="100%" stop-color="#1d4ed8"/>
+          <stop offset="0%" stop-color="#77a3d4"/>
+          <stop offset="100%" stop-color="#5786be"/>
         </linearGradient>
         <linearGradient id="roofGym" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#0d9488"/>
-          <stop offset="50%" stop-color="#2dd4bf"/>
-          <stop offset="100%" stop-color="#0f766e"/>
+          <stop offset="0%" stop-color="#68b0a8"/>
+          <stop offset="50%" stop-color="#83c5be"/>
+          <stop offset="100%" stop-color="#569e97"/>
         </linearGradient>
         <linearGradient id="facadeWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="100%" stop-color="#e2e8f0"/>
+          <stop offset="100%" stop-color="#f1f5f9"/>
         </linearGradient>
       </defs>
 
-      <!-- 배경 & 깔끔한 캠퍼스 베이스 (북·남 주차장 확장 영역 포함) -->
-      <rect x="0" y="-68" width="1160" height="842" fill="${state.evacMode ? '#fffbeb' : '#f8fafc'}"/>
+      <!-- 차분한 뉴트럴 지도 베이스 -->
+      <rect x="44" y="-68" width="1066" height="832" fill="${state.evacMode ? '#fffbf5' : '#f1f3f6'}"/>
 
-      <!-- 🚗·🚶 차량·보행 겸용 아스팔트 도로 (주차장 사이 2차로 병렬 통행 폭 + 모서리 라운드) -->
+      <!-- 밝은 웜그레이 도로 (차량·보행 겸용) -->
       <g>
-        <!-- 도로 연석(테두리) -->
-        <path d="M 590,-56 L 590,76 C 590,98 606,106 624,112 L 948,231 Q 987,245 987,288 L 987,476" fill="none" stroke="#475569" stroke-width="52" stroke-linejoin="round" stroke-linecap="butt"/>
-        <path d="M 665,696 L 178,696 Q 134,696 134,652 L 134,82 Q 134,35 178,35 L 590,35" fill="none" stroke="#475569" stroke-width="56" stroke-linejoin="round" stroke-linecap="butt"/>
-        <!-- 아스팔트 노면 (양측 주차장 사이 2차로 52px 폭) -->
-        <path d="M 590,-56 L 590,76 C 590,98 606,106 624,112 L 948,231 Q 987,245 987,288 L 987,476" fill="none" stroke="#7c8b9e" stroke-width="46" stroke-linejoin="round" stroke-linecap="butt"/>
-        <path d="M 665,696 L 178,696 Q 134,696 134,652 L 134,82 Q 134,35 178,35 L 590,35" fill="none" stroke="#7c8b9e" stroke-width="50" stroke-linejoin="round" stroke-linecap="butt"/>
-        <!-- 중앙 흰색 점선 차선 (왕복 2차로 병렬 통행) -->
-        <g fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-dasharray="10 8">
+        <path d="M 590,-56 L 590,76 C 590,98 606,106 624,112 L 948,231 Q 987,245 987,288 L 987,476" fill="none" stroke="#cfd4dc" stroke-width="52" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M 665,696 L 178,696 Q 134,696 134,652 L 134,82 Q 134,35 178,35 L 590,35" fill="none" stroke="#cfd4dc" stroke-width="56" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M 590,-56 L 590,76 C 590,98 606,106 624,112 L 948,231 Q 987,245 987,288 L 987,476" fill="none" stroke="#e4e6ea" stroke-width="48" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M 665,696 L 178,696 Q 134,696 134,652 L 134,82 Q 134,35 178,35 L 590,35" fill="none" stroke="#e4e6ea" stroke-width="52" stroke-linejoin="round" stroke-linecap="butt"/>
+        <g fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.8" stroke-dasharray="10 8">
           <path d="M 590,-48 L 590,76 C 590,98 606,106 624,112 L 948,231 Q 987,245 987,288 L 987,472"/>
           <path d="M 665,696 L 178,696 Q 134,696 134,652 L 134,82 Q 134,35 178,35 L 584,35"/>
         </g>
-        <!-- 주요 횡단보도(교문 진입부 & 좌측 2층 출입구 앞) -->
-        <g fill="rgba(255,255,255,0.78)">
-          <rect x="572" y="-36" width="36" height="4" rx="1"/><rect x="572" y="-28" width="36" height="4" rx="1"/><rect x="572" y="-20" width="36" height="4" rx="1"/>
-          <rect x="114" y="138" width="40" height="3.5" rx="1"/><rect x="114" y="145" width="40" height="3.5" rx="1"/><rect x="114" y="152" width="40" height="3.5" rx="1"/>
+        <g fill="rgba(255,255,255,0.88)">
+          <rect x="572" y="-36" width="36" height="3.5" rx="1"/><rect x="572" y="-28" width="36" height="3.5" rx="1"/><rect x="572" y="-20" width="36" height="3.5" rx="1"/>
+          <rect x="114" y="138" width="40" height="3.2" rx="1"/><rect x="114" y="145" width="40" height="3.2" rx="1"/><rect x="114" y="152" width="40" height="3.2" rx="1"/>
         </g>
-
-        <text x="360" y="39" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" paint-order="stroke" stroke="#7c8b9e" stroke-width="5" stroke-linejoin="round">🚗·🚶 차량·보행 겸용 (왕복 2차로)</text>
-        <text x="790" y="176" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" paint-order="stroke" stroke="#7c8b9e" stroke-width="5" stroke-linejoin="round" transform="rotate(20.1 790 176)">🚗·🚶 차량·보행 겸용</text>
-        <text x="420" y="700" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" paint-order="stroke" stroke="#7c8b9e" stroke-width="5" stroke-linejoin="round">🚗·🚶 차량·보행 겸용 (왕복 2차로)</text>
-        <text x="134" y="370" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" paint-order="stroke" stroke="#7c8b9e" stroke-width="5" stroke-linejoin="round" transform="rotate(-90 134 370)">🚗·🚶 차량·보행 겸용</text>
-        <text x="987" y="380" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" paint-order="stroke" stroke="#7c8b9e" stroke-width="5" stroke-linejoin="round" transform="rotate(90 987 380)">🚗·🚶 차량·보행 겸용</text>
       </g>
 
-      <!-- 🅿️ 일반 주차장 (파란색) & ⚡ 전기차 주차장 (녹색) -->
+      <!-- 파스텔 주차장 구역 -->
       ${parkingSvg}
 
-      <!-- 🚶 학생·교사 보행 통로 네트워크 (실습동 북·남 + 급식실/강당 서측 + 본관 전면 및 우측 1층 필로티 통로) -->
+      <!-- 부드러운 샌드톤 보행 통로 네트워크 -->
       <g>
-        <!-- 1) 실습동 북측 보행 통로 -->
-        <rect x="175" y="93" width="398" height="21" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
-        <line x1="179" y1="103.5" x2="569" y2="103.5" stroke="rgba(217,119,6,0.25)" stroke-width="1" stroke-dasharray="6 4"/>
-        <text x="374" y="108" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800" paint-order="stroke" stroke="#fde68a" stroke-width="3">🚶 학생·교사 보행 통로</text>
-
-        <!-- 2) 실습동 남측(운동장 쪽) 전면 보행 통로 (직선 + 꺾임 → 강당 세로 통로 연결) -->
-        <polygon points="160,174 552,174 818,266 812,282 550,192 160,192" fill="#fde68a" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/>
-        <text x="370" y="186.5" text-anchor="middle" fill="#92400e" font-size="10" font-weight="800">🚶 학생·교사 보행 통로</text>
-        <text x="690" y="232" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="800" transform="rotate(19.1 690 232)">🚶 학생·교사 보행 통로</text>
-
-        <!-- 2-2) 정자·족구장 왼쪽 세로 보행 통로 (도로와는 경계 분리, 정자↔족구장 사이 통로로만 도로 진입) -->
-        <rect x="160" y="191" width="18" height="248" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
-        <!-- 서측 도로와 분리 경계벽 (정자↔족구장 사이 y=286..322 구간만 개방!) -->
-        <line x1="159" y1="191" x2="159" y2="286" stroke="#475569" stroke-width="2.4"/>
-        <line x1="159" y1="322" x2="159" y2="439" stroke="#475569" stroke-width="2.4"/>
-        <!-- 정자↔족구장 사이 평면 연결 통로 (유일한 도로 출입구) -->
-        <rect x="154" y="286" width="24" height="36" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
-        <line x1="177" y1="288" x2="177" y2="320" stroke="#fde68a" stroke-width="2.5"/>
-        <text x="166" y="307" text-anchor="middle" fill="#92400e" font-size="8.5" font-weight="900">통로</text>
-        <text x="169" y="378" text-anchor="middle" fill="#92400e" font-size="8.2" font-weight="800" transform="rotate(-90 169 378)">🚶 보행 통로</text>
-
-        <!-- 3) 운동장 ↔ 급식실/강당 사이 세로 보행 통로 (본관 앞 가로 통로까지 직결) -->
-        <rect x="812" y="274" width="26" height="200" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
-        <line x1="825" y1="278" x2="825" y2="470" stroke="rgba(217,119,6,0.25)" stroke-width="1" stroke-dasharray="6 4"/>
-        <text x="825" y="362" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="800" paint-order="stroke" stroke="#fde68a" stroke-width="3" transform="rotate(-90 825 362)">🚶 보행 통로</text>
-
-        <!-- 4) 본관동 북측 전면 보행 통로 (서측 도로 ~ 본관 앞 ~ 우측 2~4층 돌출부 아래 1층 통로 ~ 동측 도로 맞닿음) -->
-        <rect x="157" y="472" width="933" height="19" rx="3" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/>
-        <!-- 본관동 우측 2~4층 건물 돌출부(상부 오버행 · 아래 1층 통행 가능) 점선 경계 -->
-        <rect x="626" y="472" width="464" height="19" fill="rgba(79,70,229,0.11)" stroke="#4338ca" stroke-width="1.2" stroke-dasharray="5 3"/>
-        <text x="440" y="485" text-anchor="middle" fill="#92400e" font-size="10.2" font-weight="800">🚶 학생·교사 보행 통로</text>
-        <text x="760" y="485" text-anchor="middle" fill="#312e81" font-size="9.5" font-weight="800">🚶 1층 통로 (상부 2~4층 돌출)</text>
+        <rect x="175" y="93" width="398" height="21" rx="4" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
+        <polygon points="160,174 552,174 818,266 812,282 550,192 160,192" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1" stroke-linejoin="round"/>
+        <rect x="160" y="191" width="18" height="248" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1"/>
+        <!-- 서측 도로와 분리 경계벽 (정자↔족구장 사이 y=286..322 구간만 평면 연결) -->
+        <line x1="159" y1="191" x2="159" y2="286" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="159" y1="322" x2="159" y2="439" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="154" y="286" width="24" height="36" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1"/>
+        <line x1="177" y1="288" x2="177" y2="320" stroke="#f7f1df" stroke-width="2.5"/>
+        <text x="166" y="307" text-anchor="middle" fill="#826d47" font-size="8.2" font-weight="800">통로</text>
+        <rect x="812" y="274" width="26" height="200" rx="4" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
+        <rect x="157" y="472" width="933" height="19" rx="3" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
+        <rect x="626" y="472" width="464" height="19" fill="rgba(94,122,179,0.10)" stroke="#8fa4cc" stroke-width="1" stroke-dasharray="5 3"/>
       </g>
 
-      <!-- 교문 · 수위실 · 창고 · 전투기 전시장 (북측 주차장 확장 위치) -->
+      <!-- 교문 · 수위실 · 창고 · 전투기 전시장 -->
       <g class="campus-bldg" data-campus-pick="c-gate" filter="url(#softShadow)">
-        <rect x="556" y="-58" width="12" height="19" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
-        <rect x="612" y="-58" width="12" height="19" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
-        <rect x="564" y="-57" width="52" height="17" rx="4" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.4"/>
-        <text x="590" y="-45" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">교 문</text>
+        <rect x="556" y="-58" width="10" height="18" rx="2.5" fill="#64748b"/>
+        <rect x="614" y="-58" width="10" height="18" rx="2.5" fill="#64748b"/>
+        <rect x="564" y="-57" width="52" height="17" rx="6" fill="#334155" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="590" y="-45" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">교문</text>
       </g>
       <g class="campus-bldg" data-campus-pick="c-guard" filter="url(#softShadow)">
-        <rect x="626" y="-48" width="78" height="24" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
-        <rect x="626" y="-48" width="78" height="6" rx="3" fill="#64748b"/>
-        <text x="665" y="-29" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">수위실</text>
+        <rect x="626" y="-48" width="76" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+        <rect x="626" y="-48" width="76" height="5" rx="3" fill="#94a3b8"/>
+        <text x="664" y="-30" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">수위실</text>
       </g>
       <g class="campus-bldg" data-campus-pick="c-storage" filter="url(#softShadow)">
-        <rect x="626" y="-18" width="78" height="26" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
-        <rect x="626" y="-18" width="78" height="6" rx="3" fill="#94a3b8"/>
-        <text x="665" y="2" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="800">창 고</text>
+        <rect x="626" y="-18" width="76" height="25" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <rect x="626" y="-18" width="76" height="5" rx="3" fill="#aeb8c4"/>
+        <text x="664" y="1" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">창고</text>
       </g>
       <g class="campus-bldg" data-campus-pick="c-jet" filter="url(#softShadow)">
-        <rect x="64" y="-22" width="76" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
-        <text x="102" y="-8.5" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="900">✈️ 전투기</text>
-        <text x="102" y="3.5" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="800">전시장</text>
+        <rect x="60" y="-22" width="80" height="30" rx="8" fill="#edf4ff" stroke="#93b4e6" stroke-width="1.2"/>
+        <text x="100" y="-8.5" text-anchor="middle" fill="#2e548a" font-size="9.8" font-weight="800">✈️ 전투기</text>
+        <text x="100" y="3.5" text-anchor="middle" fill="#3e669e" font-size="9.5" font-weight="700">전시장</text>
       </g>
 
-      <!-- 발전소 (실습동 좌측 상단 부속시설) -->
+      <!-- 발전소 -->
       <g pointer-events="none">
-        <rect x="158" y="112" width="15" height="26" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
-        <text x="165.5" y="125" text-anchor="middle" fill="#1e293b" font-size="7.5" font-weight="800" transform="rotate(-90 165.5 125)">발전소</text>
+        <rect x="158" y="112" width="15" height="26" rx="3" fill="#e8edf3" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="165.5" y="125" text-anchor="middle" fill="#64748b" font-size="7.2" font-weight="700" transform="rotate(-90 165.5 125)">발전소</text>
       </g>
 
-      <!-- ⑤ 운동장 (실습동 남측 통로·좌측 세로 통로에서 스탠드·강당 통로까지 이어지는 잔디 구장) -->
+      <!-- 운동장 -->
       <g class="campus-bldg" data-campus-pick="c-field">
         <polygon points="178,192 550,192 812,282 812,438 249,438 249,340 178,340" fill="url(#turfPattern)"/>
-        <!-- 축구장 라인 일러스트 (은은한 백색 라인) -->
-        <g fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.8" pointer-events="none">
+        <g fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" pointer-events="none">
           <rect x="278" y="258" width="496" height="158" rx="4"/>
           <line x1="526" y1="258" x2="526" y2="416"/>
           <circle cx="526" cy="337" r="35"/>
-          <circle cx="526" cy="337" r="3" fill="rgba(255,255,255,0.85)"/>
+          <circle cx="526" cy="337" r="2.8" fill="rgba(255,255,255,0.92)"/>
           <rect x="278" y="295" width="54" height="84"/>
           <rect x="720" y="295" width="54" height="84"/>
         </g>
         ${state.evacMode ? "" : `
           <g filter="url(#softShadow)">
-            <rect x="440" y="302" width="172" height="46" rx="12" fill="rgba(255,255,255,0.86)" stroke="#16a34a" stroke-width="1.6"/>
-            <text x="536" y="324" text-anchor="middle" fill="#14532d" font-size="20" font-weight="900" letter-spacing="5">운 동 장</text>
-            <text x="526" y="341" text-anchor="middle" fill="#15803d" font-size="10.2" font-weight="700">중앙 운동장 · 1차 대피 집결지</text>
+            <rect x="452" y="308" width="148" height="42" rx="14" fill="rgba(255,255,255,0.88)" stroke="#b7dec2" stroke-width="1.2"/>
+            <text x="526" y="328" text-anchor="middle" fill="#1f5134" font-size="17" font-weight="800" letter-spacing="3">운동장</text>
+            <text x="526" y="343" text-anchor="middle" fill="#4b7a5e" font-size="9.5" font-weight="600">1차 대피 집결지</text>
           </g>
-          ${drawNumBadge(454, 319, 5)}
         `}
       </g>
 
-      <!-- ⑦ 정자 (전통 기와 지붕 2.5D 일러스트) -->
+      <!-- 정자 -->
       <g class="campus-bldg" data-campus-pick="c-pavilion" filter="url(#bldgShadow)">
-        <!-- 나무 데크 & 기둥 -->
-        <rect x="188" y="200" width="60" height="58" rx="6" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
-        <!-- 4면 팔작/우진각 기와 지붕 -->
-        <polygon points="186,198 250,198 218,224" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
-        <polygon points="250,198 250,254 218,224" fill="#92400e" stroke="#78350f" stroke-width="1.2"/>
-        <polygon points="250,254 186,254 218,224" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>
-        <polygon points="186,254 186,198 218,224" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
-        <circle cx="218" cy="224" r="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.2"/>
-        <rect x="194" y="232" width="48" height="17" rx="8.5" fill="rgba(255,251,235,0.95)" stroke="#92400e" stroke-width="1"/>
-        <text x="218" y="244" text-anchor="middle" fill="#78350f" font-size="10.5" font-weight="900">정자</text>
-        ${drawNumBadge(190, 198, 7)}
+        <rect x="188" y="200" width="60" height="58" rx="8" fill="#d6a578" stroke="#9e6d43" stroke-width="1.2"/>
+        <polygon points="186,198 250,198 218,224" fill="#c99668" stroke="#9e6d43" stroke-width="1"/>
+        <polygon points="250,198 250,254 218,224" fill="#b88355" stroke="#9e6d43" stroke-width="1"/>
+        <polygon points="250,254 186,254 218,224" fill="#a67247" stroke="#8c5e38" stroke-width="1"/>
+        <polygon points="186,254 186,198 218,224" fill="#d6a578" stroke="#9e6d43" stroke-width="1"/>
+        <circle cx="218" cy="224" r="3.5" fill="#fdf6ec" stroke="#8c5e38" stroke-width="1"/>
+        <rect x="196" y="232" width="44" height="17" rx="8.5" fill="rgba(255,255,255,0.95)" stroke="#d6b492" stroke-width="1"/>
+        <text x="218" y="244" text-anchor="middle" fill="#6e4727" font-size="10.2" font-weight="800">정자</text>
       </g>
 
-      <!-- ⑥ 족구장 (야외 코트 일러스트) -->
+      <!-- 족구장 -->
       <g class="campus-bldg" data-campus-pick="c-jokgu" filter="url(#softShadow)">
-        <rect x="180" y="340" width="69" height="98" rx="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
-        <rect x="188" y="349" width="53" height="80" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6"/>
-        <line x1="186" y1="389" x2="243" y2="389" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 2"/>
-        <rect x="188" y="378" width="52" height="22" rx="11" fill="rgba(255,255,255,0.93)" stroke="#15803d" stroke-width="1.2"/>
-        <text x="214" y="393" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="900">족구장</text>
-        ${drawNumBadge(186, 346, 6)}
+        <rect x="180" y="340" width="69" height="98" rx="8" fill="#cdecd7" stroke="#86c79d" stroke-width="1.4"/>
+        <rect x="188" y="349" width="53" height="80" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.4"/>
+        <line x1="186" y1="389" x2="243" y2="389" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <rect x="189" y="379" width="50" height="20" rx="10" fill="rgba(255,255,255,0.94)" stroke="#86c79d" stroke-width="1"/>
+        <text x="214" y="393" text-anchor="middle" fill="#1f5134" font-size="11" font-weight="800">족구장</text>
       </g>
 
-      <!-- ⑨ 쓰레기 분리수거장 (급식실·강당 북측) -->
+      <!-- 분리수거장 -->
       <g class="campus-bldg" data-campus-pick="c-recycle" filter="url(#softShadow)">
-        <rect x="844" y="248" width="76" height="22" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-        <rect x="844" y="248" width="76" height="6" rx="3" fill="#94a3b8"/>
-        <text x="886" y="264" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800">♻ 분리수거장</text>
-        ${drawNumBadge(846, 250, 9)}
+        <rect x="844" y="248" width="78" height="22" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+        <rect x="844" y="248" width="78" height="5" rx="3" fill="#aeb8c4"/>
+        <text x="883" y="264" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="700">♻ 분리수거장</text>
       </g>
 
-      <!-- ④ 1층 급식실 · 2층 강당 (2.5D 아치형 체육관 지붕 + 2층 입면) -->
+      <!-- 급식실 · 강당 -->
       <g class="campus-bldg" data-campus-pick="c-cafeteria" filter="url(#bldgShadow)">
-        <!-- 2층 전면 입면 -->
-        <rect x="840" y="398" width="102" height="40" rx="3" fill="url(#facadeWall)" stroke="#0f766e" stroke-width="1.8"/>
-        ${drawWinGrid(844, 402, 94, 24, 2, 6, "#99f6e4", "#0f766e")}
-        <!-- 아치형 강당 지붕 -->
-        <rect x="840" y="276" width="102" height="124" rx="10" fill="url(#roofGym)" stroke="#115e59" stroke-width="2"/>
-        <g stroke="rgba(255,255,255,0.22)" stroke-width="1.2">
-          <line x1="857" y1="280" x2="857" y2="396"/><line x1="874" y1="280" x2="874" y2="396"/>
-          <line x1="891" y1="280" x2="891" y2="396"/><line x1="908" y1="280" x2="908" y2="396"/><line x1="925" y1="280" x2="925" y2="396"/>
+        <rect x="840" y="398" width="102" height="40" rx="4" fill="url(#facadeWall)" stroke="#5b968f" stroke-width="1.3"/>
+        ${drawWinGrid(844, 402, 94, 24, 2, 6, "#dcf3ee", "#8bc8bd")}
+        <rect x="840" y="276" width="102" height="124" rx="12" fill="url(#roofGym)" stroke="#48857e" stroke-width="1.4"/>
+        <g stroke="rgba(255,255,255,0.22)" stroke-width="1.1">
+          <line x1="857" y1="281" x2="857" y2="395"/><line x1="874" y1="281" x2="874" y2="395"/>
+          <line x1="891" y1="281" x2="891" y2="395"/><line x1="908" y1="281" x2="908" y2="395"/><line x1="925" y1="281" x2="925" y2="395"/>
         </g>
-        <rect x="846" y="330" width="90" height="58" rx="8" fill="rgba(255,255,255,0.92)" stroke="#0f766e" stroke-width="1.2"/>
-        <text x="891" y="350" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="900">1층 급식실</text>
-        <text x="891" y="369" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="900">2층 강당</text>
-        <text x="891" y="383" text-anchor="middle" fill="#0d9488" font-size="9" font-weight="700">클릭해 현위치 지정</text>
-        ${drawNumBadge(852, 336, 4)}
+        <rect x="847" y="318" width="88" height="44" rx="10" fill="rgba(255,255,255,0.95)" stroke="#cbe5e1" stroke-width="1"/>
+        <text x="891" y="337" text-anchor="middle" fill="#1e4e49" font-size="12" font-weight="800">1F 급식실</text>
+        <text x="891" y="354" text-anchor="middle" fill="#2c6b64" font-size="12" font-weight="800">2F 강당</text>
       </g>
 
-      <!-- 운동장 ↔ 본관동 3D 콘크리트 스탠드 (관람석: 좌측 세로 통로 아래까지 연장 ~ 강당 세로 통로) & 계단 -->
+      <!-- 스탠드 & 계단 -->
       <g>
-        <rect x="160" y="438" width="652" height="33" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>
+        <rect x="160" y="438" width="652" height="33" rx="5" fill="#e4e9f0" stroke="#cbd5e1" stroke-width="1.1"/>
         <rect x="161" y="439" width="650" height="8" fill="#f8fafc"/>
-        <rect x="161" y="447" width="650" height="8" fill="#e2e8f0"/>
-        <rect x="161" y="455" width="650" height="8" fill="#cbd5e1"/>
-        <rect x="161" y="463" width="650" height="7" fill="#94a3b8" opacity="0.55"/>
-        <g stroke="#94a3b8" stroke-width="0.9">
+        <rect x="161" y="447" width="650" height="8" fill="#eef2f6"/>
+        <rect x="161" y="455" width="650" height="8" fill="#e4e9f0"/>
+        <rect x="161" y="463" width="650" height="7" fill="#d9e0e8"/>
+        <g stroke="#cbd5e1" stroke-width="0.8">
           <line x1="161" y1="447" x2="811" y2="447"/><line x1="161" y1="455" x2="811" y2="455"/><line x1="161" y1="463" x2="811" y2="463"/>
         </g>
-        <!-- 좌측 스탠드 계단 -->
-        <rect x="285" y="436" width="44" height="36" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-        <g stroke="#d97706" stroke-width="1.2">
-          <line x1="285" y1="444" x2="329" y2="444"/><line x1="285" y1="452" x2="329" y2="452"/><line x1="285" y1="460" x2="329" y2="460"/><line x1="285" y1="467" x2="329" y2="467"/>
+        <rect x="285" y="436" width="44" height="36" rx="3" fill="#f5ecd7" stroke="#c9b58a" stroke-width="1.2"/>
+        <g stroke="#d4c29a" stroke-width="1">
+          <line x1="286" y1="444" x2="328" y2="444"/><line x1="286" y1="452" x2="328" y2="452"/><line x1="286" y1="460" x2="328" y2="460"/><line x1="286" y1="467" x2="328" y2="467"/>
         </g>
-        <text x="307" y="458" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="900" paint-order="stroke" stroke="#fef3c7" stroke-width="3">계단</text>
-        <!-- 중앙 스탠드 계단 -->
-        <rect x="552" y="436" width="52" height="36" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-        <g stroke="#d97706" stroke-width="1.2">
-          <line x1="552" y1="444" x2="604" y2="444"/><line x1="552" y1="452" x2="604" y2="452"/><line x1="552" y1="460" x2="604" y2="460"/><line x1="552" y1="467" x2="604" y2="467"/>
+        <text x="307" y="458" text-anchor="middle" fill="#7c6843" font-size="9" font-weight="800" paint-order="stroke" stroke="#f5ecd7" stroke-width="2.5">계단</text>
+        <rect x="552" y="436" width="52" height="36" rx="3" fill="#f5ecd7" stroke="#c9b58a" stroke-width="1.2"/>
+        <g stroke="#d4c29a" stroke-width="1">
+          <line x1="553" y1="444" x2="603" y2="444"/><line x1="553" y1="452" x2="603" y2="452"/><line x1="553" y1="460" x2="603" y2="460"/><line x1="553" y1="467" x2="603" y2="467"/>
         </g>
-        <text x="578" y="458" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="900" paint-order="stroke" stroke="#fef3c7" stroke-width="3">계단</text>
-        <rect x="386" y="445" width="110" height="20" rx="10" fill="rgba(255,255,255,0.94)" stroke="#64748b" stroke-width="1"/>
-        <text x="441" y="459" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">스탠드 (관람석)</text>
+        <text x="578" y="458" text-anchor="middle" fill="#7c6843" font-size="9" font-weight="800" paint-order="stroke" stroke="#f5ecd7" stroke-width="2.5">계단</text>
+        <rect x="406" y="446" width="70" height="18" rx="9" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" stroke-width="0.9"/>
+        <text x="441" y="458.5" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">스탠드</text>
       </g>
 
-      <!-- 🌉 2층 강당 ↔ 본관동 1층 3D 유리 구름다리 (1층 보행 통로 위로 연결) -->
+      <!-- 구름다리 -->
       <g class="campus-bldg" data-campus-pick="c-cafeteria" filter="url(#softShadow)">
-        <rect x="871" y="438" width="40" height="52" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-        <rect x="877" y="438" width="28" height="52" fill="#e0f2fe" opacity="0.72"/>
-        <line x1="878" y1="438" x2="878" y2="490" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <line x1="904" y1="438" x2="904" y2="490" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <rect x="814" y="446" width="154" height="20" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-        <text x="891" y="460" text-anchor="middle" fill="#92400e" font-size="10.2" font-weight="900">🌉 구름다리 (본관1F↔강당2F)</text>
+        <rect x="872" y="438" width="38" height="52" rx="3" fill="#eaf2fc" stroke="#8bafd4" stroke-width="1.4"/>
+        <line x1="879" y1="439" x2="879" y2="489" stroke="#a6c4e2" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <line x1="903" y1="439" x2="903" y2="489" stroke="#a6c4e2" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <rect x="857" y="448" width="68" height="18" rx="9" fill="rgba(255,255,255,0.95)" stroke="#8bafd4" stroke-width="1"/>
+        <text x="891" y="460.5" text-anchor="middle" fill="#355880" font-size="9.5" font-weight="800">구름다리</text>
       </g>
 
-      <!-- ③ 실습동 (2.5D 3층 입면 + 22.9° 꺾임 지붕) -->
+      <!-- 실습동 -->
       <g class="campus-bldg" data-campus-open="workshop" filter="url(#bldgShadow)">
-        <!-- 직선동 3층 입면 + 창문 -->
-        <rect x="175" y="146" width="377" height="28" fill="url(#facadeWall)" stroke="#1e3a8a" stroke-width="1.8"/>
-        ${drawWinGrid(180, 147, 367, 25, 3, 16, "#93c5fd", "#1e3a8a")}
-        <!-- 꺾임동 3층 입면 + 창문 (19.08° 사선 투영) -->
-        <polygon points="552,146 818,238 818,266 552,174" fill="url(#facadeWall)" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="175" y="146" width="377" height="28" fill="url(#facadeWall)" stroke="#5b81b3" stroke-width="1.3"/>
+        ${drawWinGrid(180, 147, 367, 25, 3, 16, "#dfecfa", "#94b6de")}
+        <polygon points="552,146 818,238 818,266 552,174" fill="url(#facadeWall)" stroke="#5b81b3" stroke-width="1.3" stroke-linejoin="round"/>
         <g transform="translate(552,146) skewY(19.08)">
-          ${drawWinGrid(4, 1, 258, 25, 3, 12, "#93c5fd", "#1e3a8a")}
+          ${drawWinGrid(4, 1, 258, 25, 3, 12, "#dfecfa", "#94b6de")}
         </g>
-        <!-- 우측 측면 벽 -->
-        <polygon points="818,238 842,218 842,244 818,266" fill="#cbd5e1" stroke="#1e3a8a" stroke-width="1.6" stroke-linejoin="round"/>
-        <!-- 지붕 (Roof) -->
-        <polygon points="175,114 552,114 580,122 842,218 818,238 552,146 175,146" fill="url(#roofWorkshop)" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
-        <polyline points="181,120 551,120 578,128 831,220" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-        <!-- 건물명 라벨 -->
-        <rect x="330" y="119" width="182" height="23" rx="11.5" fill="rgba(255,255,255,0.94)" stroke="#1d4ed8" stroke-width="1.3"/>
-        <text x="428" y="135" text-anchor="middle" fill="#1e3a8a" font-size="13.5" font-weight="900">🏭 실습동 (1~3층)</text>
-        ${drawNumBadge(342, 130, 3)}
+        <polygon points="818,238 842,218 842,244 818,266" fill="#dce3ed" stroke="#5b81b3" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="175,114 552,114 580,122 842,218 818,238 552,146 175,146" fill="url(#roofWorkshop)" stroke="#486ea0" stroke-width="1.4" stroke-linejoin="round"/>
+        <polyline points="181,119 551,119 578,127 831,219" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.3"/>
+        <rect x="352" y="119" width="136" height="22" rx="11" fill="rgba(255,255,255,0.96)" stroke="#cbd9ec" stroke-width="1"/>
+        <text x="420" y="134" text-anchor="middle" fill="#1e3a5f" font-size="12.5" font-weight="800">🏭 실습동 <tspan fill="#64748b" font-size="10" font-weight="700">1~3F</tspan></text>
       </g>
 
-      <!-- ⑧ 팔각정 (본관동 좌측 2.5D 팔각 기와 정자) -->
+      <!-- 팔각정 -->
       <g class="campus-bldg" data-campus-pick="c-octagon" filter="url(#bldgShadow)">
-        <!-- 8면 팔각 기와 지붕 -->
-        <polygon points="182.4,496.9 201.6,496.9 192,519" fill="#d97706" stroke="#78350f" stroke-width="1"/>
-        <polygon points="201.6,496.9 215.1,510.4 192,519" fill="#b45309" stroke="#78350f" stroke-width="1"/>
-        <polygon points="215.1,510.4 215.1,529.6 192,519" fill="#92400e" stroke="#78350f" stroke-width="1"/>
-        <polygon points="215.1,529.6 201.6,543.1 192,519" fill="#78350f" stroke="#451a03" stroke-width="1"/>
-        <polygon points="201.6,543.1 182.4,543.1 192,519" fill="#78350f" stroke="#451a03" stroke-width="1"/>
-        <polygon points="182.4,543.1 168.9,529.6 192,519" fill="#92400e" stroke="#78350f" stroke-width="1"/>
-        <polygon points="168.9,529.6 168.9,510.4 192,519" fill="#b45309" stroke="#78350f" stroke-width="1"/>
-        <polygon points="168.9,510.4 182.4,496.9 192,519" fill="#d97706" stroke="#78350f" stroke-width="1"/>
-        <circle cx="192" cy="519" r="3.5" fill="#fef3c7" stroke="#78350f" stroke-width="1.1"/>
-        <rect x="170" y="527" width="44" height="16" rx="8" fill="rgba(255,251,235,0.95)" stroke="#92400e" stroke-width="1"/>
-        <text x="192" y="538.5" text-anchor="middle" fill="#78350f" font-size="9.8" font-weight="900">팔각정</text>
-        ${drawNumBadge(173, 498, 8)}
+        <polygon points="182.4,496.9 201.6,496.9 192,519" fill="#d6a578" stroke="#9e6d43" stroke-width="0.9"/>
+        <polygon points="201.6,496.9 215.1,510.4 192,519" fill="#c99668" stroke="#9e6d43" stroke-width="0.9"/>
+        <polygon points="215.1,510.4 215.1,529.6 192,519" fill="#b88355" stroke="#9e6d43" stroke-width="0.9"/>
+        <polygon points="215.1,529.6 201.6,543.1 192,519" fill="#a67247" stroke="#8c5e38" stroke-width="0.9"/>
+        <polygon points="201.6,543.1 182.4,543.1 192,519" fill="#a67247" stroke="#8c5e38" stroke-width="0.9"/>
+        <polygon points="182.4,543.1 168.9,529.6 192,519" fill="#b88355" stroke="#9e6d43" stroke-width="0.9"/>
+        <polygon points="168.9,529.6 168.9,510.4 192,519" fill="#c99668" stroke="#9e6d43" stroke-width="0.9"/>
+        <polygon points="168.9,510.4 182.4,496.9 192,519" fill="#d6a578" stroke="#9e6d43" stroke-width="0.9"/>
+        <circle cx="192" cy="519" r="3" fill="#fdf6ec" stroke="#8c5e38" stroke-width="0.9"/>
+        <rect x="171" y="527" width="42" height="16" rx="8" fill="rgba(255,255,255,0.95)" stroke="#d6b492" stroke-width="0.9"/>
+        <text x="192" y="538.5" text-anchor="middle" fill="#6e4727" font-size="9.5" font-weight="800">팔각정</text>
       </g>
 
-      <!-- 본관동 <-> 관리동 3D 연결복도 -->
+      <!-- 본관동 <-> 관리동 연결복도 -->
       <g filter="url(#softShadow)">
-        <rect x="261" y="550" width="22" height="32" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-        <line x1="272" y1="550" x2="272" y2="582" stroke="#f8fafc" stroke-width="1.5"/>
-        <rect x="591" y="550" width="22" height="32" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-        <line x1="602" y1="550" x2="602" y2="582" stroke="#f8fafc" stroke-width="1.5"/>
+        <rect x="261" y="550" width="22" height="32" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="272" y1="550" x2="272" y2="582" stroke="#ffffff" stroke-width="1.3"/>
+        <rect x="591" y="550" width="22" height="32" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="602" y1="550" x2="602" y2="582" stroke="#ffffff" stroke-width="1.3"/>
       </g>
 
-      <!-- ① 본관동 (2.5D 4층 계단식 입면 + 우측 2~4층 돌출부 아래 1층 통로 확보) -->
+      <!-- 본관동 -->
       <g class="campus-bldg" data-campus-open="combined" filter="url(#bldgShadow)">
-        <!-- 우측동 4층 입면 + 창문 -->
-        <rect x="626" y="514" width="464" height="28" fill="url(#facadeWall)" stroke="#312e81" stroke-width="1.8"/>
-        ${drawWinGrid(632, 516, 452, 24, 4, 20, "#c7d2fe", "#312e81")}
-        <!-- 좌측동 4층 입면 + 창문 -->
-        <rect x="224" y="520" width="420" height="30" fill="url(#facadeWall)" stroke="#312e81" stroke-width="1.8"/>
-        ${drawWinGrid(230, 522, 408, 26, 4, 17, "#c7d2fe", "#312e81")}
-        <!-- 본관동 지붕 (계단식) -->
-        <polygon points="224,492 626,492 626,490 1090,490 1090,514 644,514 644,520 224,520" fill="url(#roofMain)" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
-        <polyline points="230,497 631,497 631,495 1084,495" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-        <!-- 건물명 라벨 -->
-        <rect x="336" y="495" width="188" height="23" rx="11.5" fill="rgba(255,255,255,0.95)" stroke="#3730a3" stroke-width="1.3"/>
-        <text x="438" y="511" text-anchor="middle" fill="#1e1b4b" font-size="13.5" font-weight="900">🏫 본관동 (1~4층)</text>
-        ${drawNumBadge(348, 506, 1)}
+        <rect x="626" y="514" width="464" height="28" fill="url(#facadeWall)" stroke="#5b73a6" stroke-width="1.3"/>
+        ${drawWinGrid(632, 516, 452, 24, 4, 20, "#e2ecfa", "#9bb3da")}
+        <rect x="224" y="520" width="420" height="30" fill="url(#facadeWall)" stroke="#5b73a6" stroke-width="1.3"/>
+        ${drawWinGrid(230, 522, 408, 26, 4, 17, "#e2ecfa", "#9bb3da")}
+        <polygon points="224,492 626,492 626,490 1090,490 1090,514 644,514 644,520 224,520" fill="url(#roofMain)" stroke="#4a659b" stroke-width="1.4" stroke-linejoin="round"/>
+        <polyline points="230,496 631,496 631,494 1084,494" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.3"/>
+        <rect x="364" y="495" width="140" height="22" rx="11" fill="rgba(255,255,255,0.96)" stroke="#ced9ec" stroke-width="1"/>
+        <text x="434" y="510" text-anchor="middle" fill="#1e293b" font-size="12.5" font-weight="800">🏫 본관동 <tspan fill="#64748b" font-size="10" font-weight="700">1~4F</tspan></text>
       </g>
 
-      <!-- ② 관리동 (2.5D 4층 입면 + 에메랄드 지붕 · 우측 이동) -->
+      <!-- 관리동 -->
       <g class="campus-bldg" data-campus-open="admin" filter="url(#bldgShadow)">
-        <!-- 4층 입면 + 창문 -->
-        <rect x="261" y="608" width="352" height="28" rx="2" fill="url(#facadeWall)" stroke="#0f766e" stroke-width="1.8"/>
-        ${drawWinGrid(268, 610, 338, 24, 4, 15, "#99f6e4", "#0f766e")}
-        <!-- 지붕 -->
-        <rect x="261" y="582" width="352" height="26" rx="4" fill="url(#roofAdmin)" stroke="#115e59" stroke-width="2"/>
-        <line x1="267" y1="587" x2="607" y2="587" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-        <!-- 건물명 라벨 -->
-        <rect x="374" y="584" width="180" height="22" rx="11" fill="rgba(255,255,255,0.95)" stroke="#0f766e" stroke-width="1.3"/>
-        <text x="472" y="599" text-anchor="middle" fill="#134e4a" font-size="13" font-weight="900">🏢 관리동 (1~4층)</text>
-        ${drawNumBadge(386, 595, 2)}
+        <rect x="261" y="608" width="352" height="28" rx="3" fill="url(#facadeWall)" stroke="#4c8c81" stroke-width="1.3"/>
+        ${drawWinGrid(268, 610, 338, 24, 4, 15, "#dcf3ee", "#8bc8bd")}
+        <rect x="261" y="582" width="352" height="26" rx="5" fill="url(#roofAdmin)" stroke="#3d8276" stroke-width="1.4"/>
+        <line x1="267" y1="586.5" x2="607" y2="586.5" stroke="rgba(255,255,255,0.36)" stroke-width="1.3"/>
+        <rect x="370" y="584" width="136" height="22" rx="11" fill="rgba(255,255,255,0.96)" stroke="#c6e3de" stroke-width="1"/>
+        <text x="438" y="599" text-anchor="middle" fill="#184740" font-size="12.5" font-weight="800">🏢 관리동 <tspan fill="#64748b" font-size="10" font-weight="700">1~4F</tspan></text>
       </g>
 
       ${campusDoorsSvg}
@@ -5033,7 +5005,7 @@ function renderCampusOverview(vp, wf, evac) {
       ${evacSvg}
       ${routeSvg}
       ${here ? drawPin(hereZone, "#ef4444", "📍 현위치: " + hereSub, (hereZone === targetZone ? -84 : 0)) : ""}
-      ${target ? drawPin(targetZone, "#16a34a", "🎯 목적지: " + targetSub, (hereZone === targetZone ? 84 : 0)) : ""}
+      ${target ? drawPin(targetZone, "#10b981", "🎯 목적지: " + targetSub, (hereZone === targetZone ? 84 : 0)) : ""}
     </svg>
   `;
 
@@ -5970,7 +5942,7 @@ document.getElementById("roomModal").addEventListener("click", (e) => { if (e.ta
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
 let resizeTimer;
-window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderViewport, 120); });
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderHeaderStatus(); renderViewport(); applyZoom(); }, 120); });
 
 renderAll();
 </script>
