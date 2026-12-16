@@ -726,6 +726,7 @@
     <span class="legend-item"><span class="swatch" style="background:#22c55e;border-color:#15803d;"></span>전기차 주차장</span>
     <span class="legend-item"><span class="swatch" style="background:#fef08a;border-color:#ca8a04;"></span>보행 통로</span>
     <span class="legend-item"><span class="swatch" style="background:#fef3c7;border-color:#d97706;"></span>구름다리 / 스탠드 계단</span>
+    <span class="legend-item"><span style="display:inline-block;width:16px;height:0;border-top:2.5px dashed #d64545;vertical-align:middle;"></span>펜스 (통행 불가)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--here);border-color:var(--here);"></span>현위치</span>
     <span class="legend-item"><span class="swatch" style="background:var(--target);border-color:var(--target);"></span>목적지 / 피난동선</span>
     <span class="legend-note">※ 계단 전용 이동 (화재 시 EV 사용금지) &nbsp;|&nbsp; ※ 별도 사업 구축 실</span>
@@ -2261,7 +2262,7 @@ const DEFAULT_DATA = {
           },
           {
             "id": "a1-open",
-            "name": "Open School Center",
+            "name": "시청각실",
             "sub": "",
             "area": "202.5㎡",
             "x": 14,
@@ -3543,7 +3544,7 @@ const DEFAULT_DATA = {
  * 2. 상태 관리
  * ========================================================================== */
 const APP_VERSION = "v2.3.0";
-const STORAGE_KEY = "joil_school_integrated_v2.2.6";
+const STORAGE_KEY = "joil_school_integrated_v2.3.1";
 const COMBINED_ADMIN_OX = 4;
 const BRIDGE_H = 6;
 function adminOyFor(level) { return level === 1 ? 10 : 15; }
@@ -3820,103 +3821,140 @@ const CAMPUS_NODES = {
   parkN:    { x: 350, y: 35,  pinY: 30,  label: "북측 일반주차장" },
   parkEv:   { x: 510, y: -7,  pinY: 28,  label: "전기차 주차장" },
   parkS:    { x: 420, y: 696, pinY: 690, label: "남측 일반주차장" },
-  gym:      { x: 891, y: 404, pinY: 270, sky: { x: 891, y: 438 }, label: "1층 급식실 · 2층 강당" },
+  gym:      { x: 891, y: 404, pinY: 312, sky: { x: 891, y: 438 }, label: "1층 급식실 · 2층 강당" },
   main:     { x: 612, y: 504, pinX: 724, pinY: 470, sky: { x: 891, y: 490 }, label: "본관동" },
   admin:    { x: 437, y: 610, pinY: 580, label: "관리동" }
 };
 
-// 실제 학생·교사 보행 통로 + 차량·보행 겸용 도로 + 계단 그래프 (운동장 가로지르기 방지)
+// 처음 오는 사람 기준 보행 그래프: 운동장 횡단 금지 · 외측 보행자·도로 겸용 길 우선
 const CAMPUS_GRAPH_PTS = {
-  gate_pt:  { x: 590, y: -46 },
-  guard_pt: { x: 642, y: -36 },
-  stor_pt:  { x: 642, y: -4 },
-  jet_pt:   { x: 118, y: -4 },
-  park_n:   { x: 350, y: 35 },
-  park_ev:  { x: 510, y: 35 },
-  nw_road:  { x: 134, y: 35 },
-  ws_nw:    { x: 134, y: 104 },
-  ws_n_ent: { x: 532, y: 104 },
-  n_top_j:  { x: 590, y: 35 },
-  n_junc:   { x: 590, y: 88 },
-  ne_rec:   { x: 880, y: 212 },
-  ne_bend:  { x: 987, y: 268 },
-  ws_w_ent: { x: 134, y: 146 },
-  ws_sw:    { x: 169, y: 183 },
-  ws_s_ent: { x: 532, y: 183 },
-  ws_s_bnd: { x: 551, y: 183 },
-  ws_se:    { x: 825, y: 278 },
-  rec_pt:   { x: 880, y: 259 },
-  gym_w:    { x: 825, y: 360 },
-  gym_sw:   { x: 825, y: 481 },
-  east_s:   { x: 987, y: 481 },
-  main_e:   { x: 891, y: 481 },
-  main_c:   { x: 612, y: 481 },
-  main_l:   { x: 307, y: 481 },
-  main_w:   { x: 134, y: 481 },
-  oct_w:    { x: 134, y: 520 },
-  oct_pt:   { x: 192, y: 520 },
-  adm_w_rd: { x: 134, y: 610 },
-  adm_sw:   { x: 134, y: 696 },
-  park_s:   { x: 420, y: 696 },
-  adm_s_rd: { x: 598, y: 696 },
-  adm_w_in: { x: 261, y: 610 },
-  adm_s_in: { x: 598, y: 636 },
-  west_fld: { x: 134, y: 304 },
-  fld_w_st: { x: 169, y: 304 },
-  west_w_s: { x: 169, y: 432 },
-  pav_pt:   { x: 218, y: 230 },
-  jok_pt:   { x: 214, y: 390 },
-  fld_sl:   { x: 307, y: 432 },
-  fld_sc:   { x: 578, y: 432 },
-  fld_c:    { x: 525, y: 345 }
+  gate_pt:    { x: 590, y: -46 },
+  guard_j:    { x: 590, y: -36 },
+  guard_pt:   { x: 626, y: -36 },
+  stor_j:     { x: 590, y: -4 },
+  stor_pt:    { x: 626, y: -4 },
+  jet_j:      { x: 134, y: -6 },
+  jet_pt:     { x: 134, y: -6 },
+  park_n:     { x: 350, y: 35 },
+  park_ev:    { x: 510, y: 35 },
+  nw_road:    { x: 134, y: 35 },
+  ws_nw:      { x: 134, y: 104 },
+  ws_n_ent:   { x: 532, y: 104 },
+  n_top_j:    { x: 590, y: 35 },
+  n_junc:     { x: 590, y: 104 },
+  ne_rec:     { x: 880, y: 212 },
+  ne_bend:    { x: 984, y: 260 },
+  gym_ne_pass:{ x: 936, y: 260 },
+  rec_e:      { x: 936, y: 271 },
+  rec_s:      { x: 880, y: 271 },
+  ws_w_ent:   { x: 134, y: 146 },
+  ws_sw:      { x: 169, y: 183 },
+  fld_n:      { x: 526, y: 183 },
+  ws_s_ent:   { x: 532, y: 183 },
+  ws_s_bnd:   { x: 551, y: 183 },
+  ws_se:      { x: 825, y: 271 },
+  rec_pt:     { x: 880, y: 259 },
+  fld_e_in:   { x: 825, y: 345 },
+  gym_w:      { x: 825, y: 428 },
+  gym_sw:     { x: 825, y: 481 },
+  east_s:     { x: 987, y: 481 },
+  main_e:     { x: 891, y: 481 },
+  main_c:     { x: 612, y: 481 },
+  main_sc:    { x: 578, y: 481 },
+  main_l:     { x: 307, y: 481 },
+  main_l_ent: { x: 258, y: 481 },
+  oct_top:    { x: 192, y: 481 },
+  main_w:     { x: 134, y: 481 },
+  oct_w:      { x: 134, y: 520 },
+  oct_pt:     { x: 192, y: 520 },
+  adm_w_rd:   { x: 134, y: 610 },
+  adm_sw:     { x: 134, y: 696 },
+  park_s:     { x: 420, y: 696 },
+  adm_s_rd:   { x: 598, y: 696 },
+  adm_w_in:   { x: 261, y: 610 },
+  adm_s_in:   { x: 598, y: 636 },
+  west_fld:   { x: 134, y: 304 },
+  fld_w_st:   { x: 169, y: 304 },
+  fld_w_mid:  { x: 526, y: 304 },
+  pav_w:      { x: 169, y: 230 },
+  west_w_s:   { x: 169, y: 390 },
+  pav_pt:     { x: 218, y: 230 },
+  jok_pt:     { x: 214, y: 390 },
+  fld_sl:     { x: 307, y: 432 },
+  fld_s_mid:  { x: 526, y: 432 },
+  fld_sc:     { x: 578, y: 432 },
+  fld_c:      { x: 526, y: 345 }
 };
+
+// 외측 차량·보행 겸용 도로 및 주요 건물 출입 보행로 (가중치 1.0 우선)
 const CAMPUS_GRAPH_EDGES = [
-  // 교문·수위실·창고·전투기 전시장·주차장 연결
-  ["gate_pt", "n_top_j"], ["n_top_j", "n_junc"], ["gate_pt", "guard_pt"], ["guard_pt", "stor_pt"], ["stor_pt", "n_top_j"], ["jet_pt", "nw_road"],
-  // 북측 2차로(양측 주차장 사이)·서측·남측 2차로·동측 차량·보행 겸용 도로
-  ["nw_road", "ws_nw"], ["nw_road", "park_n"], ["park_n", "park_ev"], ["park_ev", "n_top_j"], ["n_junc", "ne_rec"], ["ne_rec", "ne_bend"],
-  ["ne_bend", "east_s"], ["east_s", "main_e"],
-  ["ws_nw", "ws_w_ent"], ["ws_w_ent", "west_fld"], ["west_fld", "main_w"],
-  ["main_w", "oct_w"], ["oct_w", "adm_w_rd"], ["adm_w_rd", "adm_sw"], ["adm_sw", "park_s"], ["park_s", "adm_s_rd"],
-  // 학생·교사 보행 통로 (실습동 북/남 + 정자·족구장 좌측 세로 + 강당 서측 세로 + 본관 앞 가로)
-  ["ws_nw", "ws_n_ent"], ["ws_n_ent", "n_junc"],
-  // 정자·족구장 좌측 통로는 오직 정자↔족구장 사이 평면 통로(fld_w_st ↔ west_fld)로만 도로 진입!
-  ["ws_sw", "fld_w_st"], ["fld_w_st", "west_w_s"], ["ws_sw", "ws_s_ent"], ["ws_s_ent", "ws_s_bnd"], ["ws_s_bnd", "ws_se"],
-  ["ws_se", "gym_w"], ["gym_w", "gym_sw"],
-  ["main_w", "main_l"], ["main_l", "main_c"], ["main_c", "gym_sw"], ["gym_sw", "main_e"],
-  // 시설·출입구 연결 (분리수거장, 팔각정, 관리동, 운동장 평면 통로·스탠드 계단)
-  ["ws_se", "rec_pt"], ["ne_rec", "rec_pt"],
-  ["oct_w", "oct_pt"], ["main_w", "oct_pt"],
-  ["adm_w_rd", "adm_w_in"], ["adm_s_rd", "adm_s_in"],
-  ["west_fld", "fld_w_st"], ["fld_w_st", "pav_pt"], ["fld_w_st", "jok_pt"],
-  ["main_l", "fld_sl"], ["main_c", "fld_sc"], ["fld_sl", "jok_pt"], ["west_w_s", "jok_pt"]
+  // 북측 교문·수위실·창고·전투기 전시장·주차장·외측 도로 (직각 연결)
+  ["gate_pt", "guard_j", 1], ["guard_j", "guard_pt", 1], ["guard_j", "stor_j", 1], ["stor_j", "stor_pt", 1], ["stor_j", "n_top_j", 1],
+  ["n_top_j", "n_junc", 1], ["jet_pt", "nw_road", 1],
+  ["nw_road", "ws_nw", 1], ["nw_road", "park_n", 1], ["park_n", "park_ev", 1], ["park_ev", "n_top_j", 1],
+  // 동측 뒷길 겸용 도로 (분리수거장 바로 아래·급식실 북동 모서리 높이 개방 통로 y=260 허용 · 본관 일반 진입은 서측 우선)
+  ["n_junc", "ne_rec", 1], ["ne_rec", "ne_bend", 2.0], ["ne_bend", "east_s", 2.0], ["east_s", "main_e", 1],
+  ["ne_bend", "gym_ne_pass", 1], ["gym_ne_pass", "rec_e", 1], ["rec_e", "rec_s", 1], ["rec_s", "ws_se", 1], ["rec_s", "rec_pt", 1],
+  // 서측·남측 외측 겸용 도로 (팔각정~관리동 철 펜스 바깥쪽 실제 경사 도로)
+  ["ws_nw", "ws_w_ent", 1], ["ws_w_ent", "west_fld", 1], ["west_fld", "main_w", 1],
+  ["main_w", "oct_w", 1], ["oct_w", "adm_w_rd", 1], ["adm_w_rd", "adm_sw", 1], ["adm_sw", "park_s", 1], ["park_s", "adm_s_rd", 1],
+  // 실습동 북측 통로 (실습동 출입용, 일반 통과는 북측 주차장 앞 외측 도로 우선) & 실습동 가운데 길 → 정자 → 통로 → 외측 도로
+  ["ws_nw", "ws_n_ent", 1.4], ["ws_n_ent", "n_junc", 1.4],
+  ["ws_sw", "fld_n", 1], ["fld_n", "ws_s_ent", 1], ["ws_sw", "pav_w", 1], ["pav_w", "fld_w_st", 1], ["fld_w_st", "west_fld", 1],
+  // 본관동 앞 가로 통로 (팔각정 쪽 외측 도로 → 왼쪽/중앙/우측 출입구 · 오른쪽 강당 개방 통로)
+  ["main_w", "oct_top", 1], ["oct_top", "main_l_ent", 1], ["main_l_ent", "main_l", 1], ["main_l", "main_sc", 1], ["main_sc", "main_c", 1], ["main_c", "gym_sw", 1], ["gym_sw", "main_e", 1],
+  // 오른쪽 강당/급식실 개방 통로 (펜스 끊긴 구간 — 급식차·학생 이동 허용) 및 동측 보행로
+  ["ws_s_ent", "ws_s_bnd", 2.2], ["ws_s_bnd", "ws_se", 2.2], ["ws_se", "fld_e_in", 1.5], ["fld_e_in", "gym_w", 1.5], ["gym_w", "gym_sw", 1],
+  // 외측 도로·보행로 ↔ 시설 말단 직각 연결 (펜스 통과 금지 · 정자·족구장은 막다른 끝점)
+  ["oct_top", "oct_pt", 1],
+  ["adm_w_rd", "adm_w_in", 1], ["adm_s_rd", "adm_s_in", 1],
+  ["pav_w", "pav_pt", 1],
+  ["fld_w_st", "west_w_s", 1], ["west_w_s", "jok_pt", 1]
 ];
 
-function campusAnchorNode(item) {
+// 출입구 실제 삼각형 도어 좌표 (건물 내부·중심에서 바로 대각선 연결 금지)
+const CAMPUS_DOOR_PTS = {
+  ws_s_ent:   { x: 532, y: 174 },
+  ws_n_ent:   { x: 532, y: 114 },
+  ws_w_ent:   { x: 175, y: 146 },
+  main_l_ent: { x: 258, y: 492 },
+  main_c:     { x: 612, y: 492 },
+  main_e:     { x: 891, y: 490 },
+  gym_w:      { x: 840, y: 428 }
+};
+
+function campusAnchorCandidates(item, otherZone) {
   const z = campusZoneOf(item);
   if (z === "workshop") {
-    if (item.floor.level === 2) return "ws_w_ent";
-    if (item.floor.level === 3) return "ws_s_ent";
-    return "ws_n_ent";
+    const northZones = new Set(["gate", "guard", "storage", "parkN", "parkEv", "jet"]);
+    if (northZones.has(otherZone)) return ["ws_n_ent"];
+    // 처음 오는 사람 기준: 실습동 남측 삼각형 출입구(532,174) → 실습동 가운데 길 이용
+    return ["ws_s_ent"];
   }
-  if (z === "main") return "main_c";
-  if (z === "admin") return "adm_w_in";
-  if (z === "gym") return "gym_w";
-  if (z === "recycle") return "rec_pt";
-  if (z === "gate") return "gate_pt";
-  if (z === "guard") return "guard_pt";
-  if (z === "storage") return "stor_pt";
-  if (z === "jet") return "jet_pt";
-  if (z === "parkN") return "park_n";
-  if (z === "parkEv") return "park_ev";
-  if (z === "parkS") return "park_s";
-  if (z === "octagon") return "oct_pt";
-  if (z === "jokgu") return "jok_pt";
-  if (z === "pavilion") return "pav_pt";
-  return "fld_c";
+  if (z === "main") {
+    if (otherZone === "gym" || otherZone === "recycle") return ["main_e", "main_c"];
+    if (otherZone === "field") return ["main_c", "main_l_ent"];
+    return ["main_l_ent"];
+  }
+  if (z === "admin") return ["adm_w_in", "adm_s_in"];
+  if (z === "gym") return ["gym_w"];
+  if (z === "recycle") return ["rec_pt"];
+  if (z === "gate") return ["gate_pt"];
+  if (z === "guard") return ["guard_pt"];
+  if (z === "storage") return ["stor_pt"];
+  if (z === "jet") return ["jet_pt"];
+  if (z === "parkN") return ["park_n"];
+  if (z === "parkEv") return ["park_ev"];
+  if (z === "parkS") return ["park_s"];
+  if (z === "octagon") return ["oct_pt"];
+  if (z === "jokgu") return ["jok_pt"];
+  if (z === "pavilion") return ["pav_pt"];
+  return ["fld_c"];
 }
 
-function findShortestCampusPath(startKey, endKey, allowFieldCenter) {
+function findShortestCampusPath(startKeys, endKeys, allowFieldCenter) {
+  const sList = Array.isArray(startKeys) ? startKeys : [startKeys];
+  const eSet = new Set(Array.isArray(endKeys) ? endKeys : [endKeys]);
   const adj = {};
   for (const k of Object.keys(CAMPUS_GRAPH_PTS)) adj[k] = [];
   const addEdge = (a, b, mult = 1) => {
@@ -3924,16 +3962,27 @@ function findShortestCampusPath(startKey, endKey, allowFieldCenter) {
     const d = Math.hypot(p1.x - p2.x, p1.y - p2.y) * mult;
     adj[a].push([b, d]); adj[b].push([a, d]);
   };
-  for (const [a, b] of CAMPUS_GRAPH_EDGES) addEdge(a, b, 1);
+  for (const [a, b, mult = 1] of CAMPUS_GRAPH_EDGES) addEdge(a, b, mult);
   if (allowFieldCenter) {
-    // 운동장 자체가 출발/목적지일 때만 계단·정자·족구장·실습동 남측에서 운동장 중앙 연결
-    for (const k of ["fld_w_st", "fld_sl", "fld_sc", "ws_s_ent", "pav_pt", "jok_pt"]) addEdge(k, "fld_c", 1);
+    // 운동장 자체가 출발/목적지일 때만 출입구·통로·스탠드 계단에서 직각으로 운동장 중앙 연결 (대각선 금지)
+    addEdge("fld_n", "fld_c", 1);
+    addEdge("main_l", "fld_sl", 1);
+    addEdge("main_sc", "fld_sc", 1);
+    addEdge("fld_sl", "fld_s_mid", 1);
+    addEdge("fld_sc", "fld_s_mid", 1);
+    addEdge("fld_s_mid", "fld_c", 1);
+    addEdge("fld_w_st", "fld_w_mid", 1);
+    addEdge("fld_w_mid", "fld_c", 1);
+    addEdge("fld_e_in", "fld_c", 1);
   }
-  const dist = { [startKey]: 0 }, prev = {}, unvisited = new Set(Object.keys(CAMPUS_GRAPH_PTS));
+  const dist = {}, prev = {}, unvisited = new Set(Object.keys(CAMPUS_GRAPH_PTS));
+  for (const sk of sList) dist[sk] = 0;
+  let reached = null;
   while (unvisited.size) {
     let cur = null, best = Infinity;
     for (const k of unvisited) if ((dist[k] ?? Infinity) < best) { best = dist[k]; cur = k; }
-    if (!cur || cur === endKey) break;
+    if (!cur) break;
+    if (eSet.has(cur)) { reached = cur; break; }
     unvisited.delete(cur);
     for (const [nb, w] of adj[cur]) {
       if (!unvisited.has(nb)) continue;
@@ -3941,39 +3990,89 @@ function findShortestCampusPath(startKey, endKey, allowFieldCenter) {
       if (nd < (dist[nb] ?? Infinity)) { dist[nb] = nd; prev[nb] = cur; }
     }
   }
-  if (dist[endKey] === undefined) return null;
-  const path = [];
-  for (let k = endKey; k; k = prev[k]) path.unshift(CAMPUS_GRAPH_PTS[k]);
-  return path;
+  if (!reached) return null;
+  const keys = [];
+  for (let k = reached; k; k = prev[k]) keys.unshift(k);
+  return { keys, pts: keys.map(k => CAMPUS_GRAPH_PTS[k]) };
 }
 
-function computeCampusOutdoorRoute(from, to) {
+function computeCampusOutdoorInfo(from, to) {
   const fromZone = campusZoneOf(from), toZone = campusZoneOf(to);
   if (fromZone === toZone) return null;
   const A = CAMPUS_NODES[fromZone], B = CAMPUS_NODES[toZone];
   if (!A || !B) return null;
 
-  // 본관동/관리동 <-> 2층 강당(c-gym): 구름다리(본관 1층 <-> 강당 2층) 직결!
+  // 본관동/관리동 <-> 2층 강당(c-gym): 직각 복도 + 구름다리(본관 1층 <-> 강당 2층) 직결 (건물 대각선 횡단 금지)
   const involvesGym2F = (from.room.id === "c-gym" && fromZone === "gym") || (to.room.id === "c-gym" && toZone === "gym");
   const otherIsMainAdmin = (fromZone === "main" || fromZone === "admin") || (toZone === "main" || toZone === "admin");
   if (involvesGym2F && otherIsMainAdmin && ((fromZone === "gym") !== (toZone === "gym"))) {
     const toGym = toZone === "gym";
     const mainEnd = fromZone === "admin" || toZone === "admin"
-      ? [{ x: CAMPUS_NODES.admin.x, y: CAMPUS_NODES.admin.y }, { x: 602, y: 520 }, CAMPUS_NODES.main.sky]
-      : [{ x: CAMPUS_NODES.main.x, y: CAMPUS_NODES.main.y }, CAMPUS_NODES.main.sky];
-    const gymEnd = [CAMPUS_NODES.gym.sky, { x: CAMPUS_NODES.gym.x, y: CAMPUS_NODES.gym.y }];
-    return toGym ? [...mainEnd, ...gymEnd] : [...gymEnd.reverse(), ...mainEnd.reverse()];
+      ? [{ x: 602, y: 608 }, { x: 602, y: 504 }, { x: 891, y: 504 }, CAMPUS_NODES.main.sky]
+      : [{ x: 612, y: 504 }, { x: 891, y: 504 }, CAMPUS_NODES.main.sky];
+    const gymEnd = [CAMPUS_NODES.gym.sky, { x: 891, y: 404 }];
+    const pts = toGym ? [...mainEnd, ...gymEnd] : [...gymEnd.reverse(), ...mainEnd.reverse()];
+    return { pts, startKey: toGym ? "main_e" : "gym_sky", endKey: toGym ? "gym_sky" : "main_e" };
   }
 
+  // 본관동 <-> 관리동: 2~4층은 실제 실내 연결복도(좌측 x=272 / 우측 x=602) 직각 연결, 1층은 아래 실외 출입구→길→출입구 그래프 사용
   if ((fromZone === "main" && toZone === "admin") || (fromZone === "admin" && toZone === "main")) {
-    return [{ x: A.x, y: A.y }, { x: B.x, y: B.y }];
+    const involvesAdmin1F = (fromZone === "admin" && from.floor.level === 1) || (toZone === "admin" && to.floor.level === 1);
+    if (!involvesAdmin1F) {
+      const bx = chooseBridge(from, to).key === "left" ? 272 : 602;
+      const toMain = toZone === "main";
+      const pts = toMain
+        ? [{ x: bx, y: 608 }, { x: bx, y: 582 }, { x: bx, y: 550 }, { x: bx, y: 504 }]
+        : [{ x: bx, y: 504 }, { x: bx, y: 550 }, { x: bx, y: 582 }, { x: bx, y: 608 }];
+      return { pts, startKey: null, endKey: null };
+    }
   }
-  const sKey = campusAnchorNode(from), eKey = campusAnchorNode(to);
+  const sKeys = campusAnchorCandidates(from, toZone), eKeys = campusAnchorCandidates(to, fromZone);
   const allowField = (fromZone === "field" || toZone === "field");
-  const graphPts = findShortestCampusPath(sKey, eKey, allowField);
-  if (!graphPts) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y }];
-  const pts = [{ x: A.x, y: A.y }, ...graphPts, { x: B.x, y: B.y }];
-  return pts;
+  const found = findShortestCampusPath(sKeys, eKeys, allowField);
+  if (!found) return { pts: [{ x: A.x, y: A.y }, { x: B.x, y: B.y }], startKey: null, endKey: null };
+  const startKey = found.keys[0];
+  const endKey = found.keys[found.keys.length - 1];
+  const startPt = CAMPUS_DOOR_PTS[startKey];
+  const endPt = CAMPUS_DOOR_PTS[endKey];
+  const pts = [...found.pts];
+  if (startPt) pts.unshift(startPt);
+  if (endPt) pts.push(endPt);
+  return { pts, startKey, endKey };
+}
+
+function computeCampusOutdoorRoute(from, to) {
+  const info = computeCampusOutdoorInfo(from, to);
+  return info ? info.pts : null;
+}
+
+// 실외 캠퍼스 진입/출발 출입구(anchorKey)에 대응하는 실내 시작·종료 지점(출입구·계단) 반환
+function resolveIndoorEntryRoom(buildingKey, floor, anchorKey, fallbackRoom = null) {
+  if (buildingKey === "main") {
+    const group = anchorKey === "main_l_ent" ? "left" : (anchorKey === "main_e" ? "right" : (anchorKey === "main_c" ? "center" : null));
+    if (floor.level === 1) {
+      if (group === "left") return floor.rooms.find(r => r.stairGroup === "left") || floor.rooms.find(r => r.type === "entrance");
+      if (group === "right") return floor.rooms.find(r => r.stairGroup === "right") || floor.rooms.find(r => r.type === "entrance");
+      return floor.rooms.find(r => r.type === "entrance") || floor.rooms.find(r => r.stairGroup === "center");
+    }
+    if (group) return floor.rooms.find(r => r.stairGroup === group) || findNearestStair(floor, fallbackRoom || floor.rooms[0]);
+    return findNearestStair(floor, fallbackRoom || floor.rooms[0]);
+  }
+  if (buildingKey === "admin") {
+    if (floor.level === 1) {
+      if (anchorKey === "adm_s_in") return floor.rooms.find(r => r.stairGroup === "right") || floor.rooms.find(r => r.type === "entrance");
+      return floor.rooms.find(r => r.type === "entrance") || floor.rooms.find(r => r.stairGroup === "left");
+    }
+    // 관리동 1층 좌측계단은 학생 전용 → 2~4층 계단 이동은 우측계단 유지
+    return floor.rooms.find(r => r.stairGroup === "right") || findNearestStair(floor, fallbackRoom || floor.rooms[0]);
+  }
+  if (buildingKey === "workshop") {
+    if (floor.level === 1) return floor.rooms.find(r => r.id === "w1-c-hall") || floor.rooms.find(r => r.type === "entrance");
+    if (floor.level === 2 && anchorKey === "ws_w_ent") return floor.rooms.find(r => r.id === "w2-s-vr") || floor.rooms[0];
+    if (floor.level === 3 && anchorKey === "ws_s_ent") return floor.rooms.find(r => r.id === "w3-s-hall2") || floor.rooms[0];
+    return floor.rooms.find(r => r.type === "stair") || floor.rooms[0];
+  }
+  return null;
 }
 
 function computeWayfinding(wsGeom) {
@@ -3988,7 +4087,10 @@ function computeWayfinding(wsGeom) {
   }
 
   const fromZone = campusZoneOf(from), toZone = campusZoneOf(to);
-  res.campusRoute = computeCampusOutdoorRoute(from, to);
+  const outdoorInfo = computeCampusOutdoorInfo(from, to);
+  res.campusRoute = outdoorInfo ? outdoorInfo.pts : null;
+  res.startAnchor = outdoorInfo ? outdoorInfo.startKey : null;
+  res.endAnchor = outdoorInfo ? outdoorInfo.endKey : null;
 
   // Case 1: Both in main/admin
   if ((from.buildingKey === "main" || from.buildingKey === "admin") && (to.buildingKey === "main" || to.buildingKey === "admin")) {
@@ -4167,12 +4269,35 @@ function computeWayfinding(wsGeom) {
   if (viaSkybridge) {
     if (to.room.id === "c-gym") {
       if (from.buildingKey === "admin") res.steps.push("교사동 연결복도/계단으로 본관동 1층 이동");
-      else if (from.floor.level > 1) res.steps.push(`본관동 ${from.floor.label} 계단으로 1층 이동`);
+      else if (from.floor.level > 1) {
+        const st = resolveIndoorEntryRoom("main", from.floor, "main_e", from.room);
+        res.steps.push(`본관동 ${from.floor.label} ${st ? st.name : "우측계단"}으로 1층 이동`);
+        if (st) {
+          const pts = buildCorridorPath("main", from.floor, from.room, st);
+          res.floorRoutes[from.floor.id] = pts;
+          res.combinedRoutes[from.floor.level] = pts;
+        }
+      }
       res.steps.push("본관동 1층 우측 복도 → 🌉 구름다리 건너기 → 2층 강당 바로 진입");
     } else {
       res.steps.push("2층 강당 → 🌉 구름다리 건너기 → 본관동 1층 우측 복도 진입");
       if (to.buildingKey === "admin") res.steps.push(`연결계단/연결복도로 관리동 ${to.floor.label} 이동`);
-      else if (to.floor.level > 1) res.steps.push(`본관동 계단으로 ${to.floor.label} 이동`);
+      else if (to.floor.level > 1) {
+        const st = resolveIndoorEntryRoom("main", to.floor, "main_e", to.room);
+        res.steps.push(`본관동 ${st ? st.name : "우측계단"}으로 ${to.floor.label} 이동`);
+        if (st) {
+          const pts = buildCorridorPath("main", to.floor, st, to.room);
+          res.floorRoutes[to.floor.id] = pts;
+          res.combinedRoutes[to.floor.level] = pts;
+        }
+      } else {
+        const ent = resolveIndoorEntryRoom("main", to.floor, "main_e", to.room);
+        if (ent && ent.id !== to.room.id) {
+          const pts = buildCorridorPath("main", to.floor, ent, to.room);
+          res.floorRoutes[to.floor.id] = pts;
+          res.combinedRoutes[1] = pts;
+        }
+      }
     }
     return res;
   }
@@ -4180,86 +4305,102 @@ function computeWayfinding(wsGeom) {
   if (from.buildingKey === "main" || from.buildingKey === "admin") {
     const ox = from.buildingKey === "admin" ? COMBINED_ADMIN_OX : 0;
     const oy = from.buildingKey === "admin" ? adminOyFor(from.floor.level) : 0;
+    const exitRoom = resolveIndoorEntryRoom(from.buildingKey, from.floor, res.startAnchor, from.room);
     if (from.floor.level === 1) {
-      const ent = from.floor.rooms.find(r => r.type === "entrance");
       res.steps.push(`${from.building.name} 1층 외부 출입구로 나옴`);
-      if (ent && ent.id !== from.room.id) {
-        const pts = buildCorridorPath(from.buildingKey, from.floor, from.room, ent);
+      if (exitRoom && exitRoom.id !== from.room.id) {
+        const pts = buildCorridorPath(from.buildingKey, from.floor, from.room, exitRoom);
         res.floorRoutes[from.floor.id] = pts;
         res.combinedRoutes[1] = shiftPts(pts, ox, oy);
       }
     } else {
-      const st = from.buildingKey === "admin"
-        ? (from.floor.rooms.find(r => r.stairGroup === "right") || findNearestStair(from.floor, from.room))
-        : findNearestStair(from.floor, from.room);
-      res.steps.push(`${from.building.name} ${from.floor.label} ${st ? st.name : "계단"}으로 1층 하강 → 외부 출입구`);
-      if (st) {
-        const pts = buildCorridorPath(from.buildingKey, from.floor, from.room, st);
+      res.steps.push(`${from.building.name} ${from.floor.label} ${exitRoom ? exitRoom.name : "계단"}으로 1층 하강 → 외부 출입구`);
+      if (exitRoom) {
+        const pts = buildCorridorPath(from.buildingKey, from.floor, from.room, exitRoom);
         res.floorRoutes[from.floor.id] = pts;
         res.combinedRoutes[from.floor.level] = shiftPts(pts, ox, oy);
       }
     }
   } else if (from.buildingKey === "workshop") {
+    const exitWs = resolveIndoorEntryRoom("workshop", from.floor, res.startAnchor, from.room);
     if (from.floor.level === 1) {
-      const hall = from.floor.rooms.find(r => r.id === "w1-c-hall");
       res.steps.push("실습동 1층 외부 출입문으로 나옴");
-      if (wsGeom && hall && hall.id !== from.room.id) res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, hall, wsGeom);
+      if (wsGeom && exitWs && exitWs.id !== from.room.id) res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, exitWs, wsGeom);
     } else {
-      const st = from.floor.rooms.find(r => r.type === "stair");
-      res.steps.push(`실습동 ${from.floor.label} 중앙계단으로 1층 하강 → 1층 홀 출입구`);
-      if (wsGeom && st) res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, st, wsGeom);
+      res.steps.push(`실습동 ${from.floor.label} ${exitWs && exitWs.type === "stair" ? "중앙계단으로 1층 하강 → 출입구" : "외부 출입구로 나옴"}`);
+      if (wsGeom && exitWs && exitWs.id !== from.room.id) res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, exitWs, wsGeom);
     }
   }
 
-  // Outdoor leg (학생·교사 보행 통로 및 차량·보행 겸용 도로 우선 안내)
+  // Outdoor leg (운동장 횡단 금지 · 외측 보행자·도로 겸용 길 우선 안내)
   const targetLabel = to.buildingKey === "campus" ? to.room.name : `${to.building.name} ${to.buildingKey === "workshop" ? to.floor.label : "1층"} 출입구`;
   if (toZone === "field") {
-    const viaStair = (fromZone === "main" || fromZone === "admin") ? "스탠드 계단 이용 → " : "";
-    res.steps.push(`${viaStair}운동장으로 이동`);
+    if (fromZone === "workshop") res.steps.push("실습동 출입구 → 실습동 가운데 길 → 운동장으로 이동");
+    else {
+      const viaStair = (fromZone === "main" || fromZone === "admin") ? "스탠드 계단 이용 → " : "";
+      res.steps.push(`${viaStair}운동장으로 이동`);
+    }
+  } else if (fromZone === "workshop" && toZone === "main") {
+    res.steps.push("실습동 가운데 길 왼쪽 → 정자·통로 → 바깥쪽 차량·보행 겸용 길 → 팔각정 → 본관동 왼쪽 출입구 진입");
+  } else if (fromZone === "main" && toZone === "workshop") {
+    res.steps.push("본관동 왼쪽 출입구 → 팔각정 → 바깥쪽 차량·보행 겸용 길 → 통로·정자 → 실습동 가운데 길 이동");
+  } else if (fromZone === "gate" && toZone === "main") {
+    res.steps.push("교문 왼쪽 북측 주차장 앞길 → 서측 바깥쪽 차량·보행 겸용 길 → 팔각정 → 본관동 왼쪽 출입구 진입");
+  } else if (fromZone === "gate" && toZone === "admin") {
+    res.steps.push("교문 왼쪽 북측 주차장 앞길 → 서측 바깥쪽 차량·보행 겸용 길(팔각정 외측 경사로) → 관리동 좌측 출입구 진입");
+  } else if (fromZone === "parkS" && toZone === "main") {
+    res.steps.push("남측 주차장 왼쪽 → 서측 바깥쪽 차량·보행 겸용 길(팔각정 외측 경사로) → 본관동 왼쪽 출입구 진입");
+  } else if (fromZone === "main" && toZone === "parkS") {
+    res.steps.push("본관동 왼쪽 출입구 → 팔각정 외측 서측 차량·보행 겸용 길 → 남측 일반주차장 이동");
+  } else if (fromZone === "workshop" && toZone === "admin") {
+    res.steps.push("실습동 가운데 길 왼쪽 → 정자·통로 → 바깥쪽 차량·보행 겸용 길(팔각정 경유) → 관리동 1층 출입구 진입");
   } else if (fromZone === "jokgu" || fromZone === "pavilion" || toZone === "jokgu" || toZone === "pavilion") {
-    res.steps.push(`운동장 좌측 통로(정자·족구장 사이) 또는 스탠드 계단·보행 통로 이용 → ${targetLabel} 이동`);
+    res.steps.push(`정자 옆 통로 및 바깥쪽 차량·보행 겸용 길 이용 → ${targetLabel} 이동`);
   } else {
-    res.steps.push(`학생·교사 보행 통로(또는 차량·보행 겸용 도로)를 따라 ${targetLabel} 이동`);
+    res.steps.push(`바깥쪽 차량·보행 겸용 길을 따라 ${targetLabel} 이동`);
   }
 
-  // Destination indoor leg
+  // Destination indoor leg (실외 진입 출입구와 일치하는 실내 출입구·계단에서 시작)
   if (to.buildingKey === "main" || to.buildingKey === "admin") {
     const ox = to.buildingKey === "admin" ? COMBINED_ADMIN_OX : 0;
     const oy = to.buildingKey === "admin" ? adminOyFor(to.floor.level) : 0;
+    const entryRoom = resolveIndoorEntryRoom(to.buildingKey, to.floor, res.endAnchor, to.room);
     if (to.floor.level === 1) {
-      const ent = to.floor.rooms.find(r => r.type === "entrance");
-      if (ent && ent.id !== to.room.id) {
-        res.steps.push(`${to.building.name} 1층 복도 따라 이동`);
-        const pts = buildCorridorPath(to.buildingKey, to.floor, ent, to.room);
+      if (entryRoom && entryRoom.id !== to.room.id) {
+        const entryNote = (to.buildingKey === "main" && res.endAnchor === "main_l_ent")
+          ? "본관동 왼쪽 출입구 → 1층 복도 따라 이동"
+          : (to.buildingKey === "main" && res.endAnchor === "main_e")
+            ? "본관동 우측 출입구 → 1층 복도 따라 이동"
+            : `${to.building.name} 1층 복도 따라 이동`;
+        res.steps.push(entryNote);
+        const pts = buildCorridorPath(to.buildingKey, to.floor, entryRoom, to.room);
         res.floorRoutes[to.floor.id] = pts;
         res.combinedRoutes[1] = shiftPts(pts, ox, oy);
       }
     } else {
-      const st = to.buildingKey === "admin"
-        ? (to.floor.rooms.find(r => r.stairGroup === "right") || findNearestStair(to.floor, to.room))
-        : findNearestStair(to.floor, to.room);
-      res.steps.push(`${to.building.name} ${st ? st.name : "계단"}으로 ${to.floor.label} 이동`);
-      if (st) {
-        const pts = buildCorridorPath(to.buildingKey, to.floor, st, to.room);
+      res.steps.push(`${to.building.name} ${entryRoom ? entryRoom.name : "계단"}으로 ${to.floor.label} 이동`);
+      if (entryRoom) {
+        const pts = buildCorridorPath(to.buildingKey, to.floor, entryRoom, to.room);
         res.floorRoutes[to.floor.id] = pts;
         res.combinedRoutes[to.floor.level] = shiftPts(pts, ox, oy);
       }
     }
   } else if (to.buildingKey === "workshop") {
+    const entryWs = resolveIndoorEntryRoom("workshop", to.floor, res.endAnchor, to.room);
     if (to.floor.level === 1) {
-      const hall = to.floor.rooms.find(r => r.id === "w1-c-hall");
-      if (hall && hall.id !== to.room.id) {
+      if (entryWs && entryWs.id !== to.room.id) {
         res.steps.push("실습동 1층 출입문 따라 이동");
-        if (wsGeom) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, hall, to.room, wsGeom);
+        if (wsGeom) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entryWs, to.room, wsGeom);
       }
-    } else if (to.floor.level === 2) {
+    } else if (to.floor.level === 2 && res.endAnchor === "ws_w_ent") {
       res.steps.push("실습동 2층 서측 출입구로 바로 진입 → 복도 따라 이동");
-      const entry2 = to.floor.rooms.find(r => r.id === "w2-s-vr") || to.floor.rooms[0];
-      if (wsGeom && entry2 && entry2.id !== to.room.id) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entry2, to.room, wsGeom);
+      if (wsGeom && entryWs && entryWs.id !== to.room.id) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entryWs, to.room, wsGeom);
+    } else if (to.floor.level === 3 && res.endAnchor === "ws_s_ent") {
+      res.steps.push("실습동 3층 남측 출입구로 바로 진입 → 복도 따라 이동");
+      if (wsGeom && entryWs && entryWs.id !== to.room.id) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entryWs, to.room, wsGeom);
     } else {
-      res.steps.push("실습동 3층 남측 출입구로 바로 진입");
-      const entry3 = to.floor.rooms.find(r => r.id === "w3-s-hall2") || to.floor.rooms[0];
-      if (wsGeom && entry3 && entry3.id !== to.room.id) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entry3, to.room, wsGeom);
+      res.steps.push(`실습동 중앙계단으로 ${to.floor.label} 이동 → 복도 따라 이동`);
+      if (wsGeom && entryWs && entryWs.id !== to.room.id) res.wsRoutes[to.floor.id] = buildWsFloorRoutePx(to.floor, entryWs, to.room, wsGeom);
     }
   }
   return res;
@@ -4597,6 +4738,7 @@ function renderCampusOverview(vp, wf, evac) {
           <span class="legend-item"><span class="swatch" style="background:#d3f1e1;border-color:#6cc49b;"></span>전기차 주차장</span>
           <span class="legend-item"><span style="color:#ea8c55;font-size:11px;line-height:1;">▼</span>건물 출입구</span>
           <span class="legend-item"><span style="color:#2fa36b;font-size:11px;line-height:1;">▶</span>비상 출입구</span>
+          <span class="legend-item"><span style="display:inline-block;width:16px;height:0;border-top:2.5px dashed #d64545;vertical-align:middle;"></span>펜스 (통행 불가)</span>
           <span class="legend-item"><span class="swatch" style="background:var(--here);border-color:var(--here);"></span>현위치</span>
           <span class="legend-item"><span class="swatch" style="background:var(--target);border-color:var(--target);"></span>목적지 / 피난동선</span>
         </div>
@@ -4683,6 +4825,7 @@ function renderCampusOverview(vp, wf, evac) {
     drawCampusDoor(175, 146, "left"),
     drawCampusDoor(532, 174, "down"),
     drawCampusDoor(942, 304, "right", "emerg"),
+    drawCampusDoor(840, 428, "left", "main"),
     drawCampusDoor(891, 438, "down"),
     drawCampusDoor(258, 492, "up"),
     drawCampusDoor(612, 492, "up", "main"),
@@ -4807,13 +4950,13 @@ function renderCampusOverview(vp, wf, evac) {
         <rect x="175" y="93" width="398" height="21" rx="4" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
         <polygon points="160,174 552,174 818,266 812,282 550,192 160,192" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1" stroke-linejoin="round"/>
         <rect x="160" y="191" width="18" height="248" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1"/>
-        <!-- 서측 도로와 분리 경계벽 (정자↔족구장 사이 y=286..322 구간만 평면 연결) -->
-        <line x1="159" y1="191" x2="159" y2="286" stroke="#94a3b8" stroke-width="2"/>
-        <line x1="159" y1="322" x2="159" y2="439" stroke="#94a3b8" stroke-width="2"/>
+        <!-- 서측 도로와 분리 펜스 (정자↔족구장 사이 y=286..322 통로만 개방) -->
         <rect x="154" y="286" width="24" height="36" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1"/>
         <line x1="177" y1="288" x2="177" y2="320" stroke="#f7f1df" stroke-width="2.5"/>
         <text x="166" y="307" text-anchor="middle" fill="#826d47" font-size="8.2" font-weight="800">통로</text>
         <rect x="812" y="274" width="26" height="200" rx="4" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
+        <!-- 분리수거장 바로 아래 · 급식실 북동 모서리 높이(y=252..275) 개방 통로 (동측 도로 연결) -->
+        <polygon points="922,250 961,254 961,275 836,275 836,267 922,267" fill="#f7f1df" stroke="#dfd1ae" stroke-width="0.9" stroke-linejoin="round"/>
         <rect x="157" y="472" width="933" height="19" rx="3" fill="#f7f1df" stroke="#dfd1ae" stroke-width="1.1"/>
         <rect x="626" y="472" width="464" height="19" fill="rgba(94,122,179,0.10)" stroke="#8fa4cc" stroke-width="1" stroke-dasharray="5 3"/>
       </g>
@@ -5003,6 +5146,46 @@ function renderCampusOverview(vp, wf, evac) {
       </g>
 
       ${campusDoorsSvg}
+
+      <!-- 🚧 캠퍼스 펜스 구간 (통행 불가 · 정자↔족구장 통로 및 분리수거장 아래 급식실 북동쪽·구름다리 좌측 통로는 개방) -->
+      <g id="campusFenceLayer" pointer-events="none">
+        <!-- 흰색 외곽선(가독성) + 붉은 점선 펜스 라인 -->
+        <g fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="159" y1="156" x2="159" y2="286"/>
+          <line x1="159" y1="322" x2="159" y2="471"/>
+          <line x1="159" y1="471" x2="285" y2="471"/>
+          <line x1="329" y1="471" x2="552" y2="471"/>
+          <line x1="604" y1="471" x2="812" y2="471"/>
+          <polyline points="161,492 161,554 260,554"/>
+          <!-- 오른쪽 구간: 실습동 동측 끝 → 기울어진 구간(분리수거장 위) / [분리수거장 바로 아래·급식실 북동 모서리 높이 y=250..276 통로 개방] / 급식실·강당 동측(y=276) → 구름다리 -->
+          <line x1="842" y1="219" x2="904" y2="242"/>
+          <polyline points="961,276 961,471 912,471"/>
+        </g>
+        <g fill="none" stroke="#d64545" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="159" y1="156" x2="159" y2="286"/>
+          <line x1="159" y1="322" x2="159" y2="471"/>
+          <line x1="159" y1="471" x2="285" y2="471"/>
+          <line x1="329" y1="471" x2="552" y2="471"/>
+          <line x1="604" y1="471" x2="812" y2="471"/>
+          <polyline points="161,492 161,554 260,554"/>
+          <line x1="842" y1="219" x2="904" y2="242"/>
+          <polyline points="961,276 961,471 912,471"/>
+        </g>
+        <!-- 펜스 끝점/모서리 기둥 포인트 -->
+        <g fill="#b91c1c">
+          <circle cx="159" cy="156" r="2.2"/><circle cx="159" cy="286" r="2.2"/>
+          <circle cx="159" cy="322" r="2.2"/><circle cx="159" cy="471" r="2.2"/>
+          <circle cx="285" cy="471" r="2.2"/><circle cx="329" cy="471" r="2.2"/>
+          <circle cx="552" cy="471" r="2.2"/><circle cx="604" cy="471" r="2.2"/>
+          <circle cx="812" cy="471" r="2.2"/><circle cx="161" cy="492" r="2.2"/>
+          <circle cx="161" cy="554" r="2.2"/><circle cx="260" cy="554" r="2.2"/>
+          <circle cx="842" cy="219" r="2.2"/><circle cx="904" cy="242" r="2.2"/>
+          <circle cx="961" cy="276" r="2.2"/><circle cx="961" cy="471" r="2.2"/>
+          <circle cx="912" cy="471" r="2.2"/>
+        </g>
+        <text x="206" y="563" text-anchor="middle" fill="#b91c1c" font-size="8" font-weight="800" paint-order="stroke" stroke="rgba(255,255,255,0.92)" stroke-width="2.6">철 펜스</text>
+        <text x="942" y="261" text-anchor="middle" fill="#826d47" font-size="8" font-weight="800" paint-order="stroke" stroke="rgba(255,255,255,0.94)" stroke-width="2.4">통로</text>
+      </g>
 
       ${evacSvg}
       ${routeSvg}
