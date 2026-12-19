@@ -195,6 +195,9 @@
     background: rgba(255,255,255,0.88); border: 1px solid #fde047; border-radius: 9px;
     padding: 8px 11px; font-size: 12px; color: #422006; font-weight: 600;
   }
+  .evac-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 16px; font-weight: 800; }
+  .evac-pick select { font-size: 16px; font-weight: 700; padding: 8px 10px; border: 2px solid #dc2626; border-radius: 8px; background: #fff; min-width: 140px; }
+  .evac-route-box { font-size: 16px !important; line-height: 1.6; }
   .evac-rule-card b { color: #b91c1c; display: block; margin-bottom: 2px; font-size: 12.5px; }
 
   /* Wayfinding Banner */
@@ -644,6 +647,7 @@
     <button class="chip" data-quick="교무실">교무실</button>
     <button class="chip" data-quick="교장실">교장실</button>
     <button class="chip" data-quick="보건실">보건실</button>
+    <button class="chip" data-quick="시청각실">시청각실</button>
     <button class="chip" data-quick="급식실">1층 급식실</button>
     <button class="chip" data-quick="강당">2층 강당</button>
     <button class="chip" data-quick="항공엔진정비실">항공엔진정비실</button>
@@ -669,13 +673,18 @@
     <div class="evac-header">
       <h2>🔥 조일고등학교 화재 피난 대피 안내도 (EVACUATION GUIDE)</h2>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-sm" id="btnEvacHereFloor">📍 현위치 층 피난도 보기</button>
+        <button class="btn btn-sm" id="btnEvacHereFloor">📋 층 전체 피난도 보기</button>
         <button class="btn btn-sm" id="btnEvacCampus">🗺 전체 대피 집결지 보기</button>
         <button class="btn btn-sm" id="btnEvacClose">피난모드 종료</button>
       </div>
     </div>
     <div class="evac-body">
-      <div class="evac-route-box" id="evacSteps"></div>
+      <div class="evac-pick" id="evacPick">
+          <label>건물 <select id="evBld"></select></label>
+          <label>층 <select id="evFl"></select></label>
+          <label>교실 <select id="evRm"></select></label>
+        </div>
+        <div class="evac-route-box" id="evacSteps"></div>
       <div class="evac-rules">
         <div class="evac-rule-card"><b>1. 알림 · 비상벨</b>"불이야!" 큰 소리로 외치고 가까운 발신기(비상벨)를 누릅니다.</div>
         <div class="evac-rule-card"><b>2. 낮은 자세 이동</b>젖은 수건 등으로 코와 입을 막고 연기를 피해 낮은 자세로 이동합니다.</div>
@@ -3573,6 +3582,7 @@ const state = {
   view: "campus",      // "campus" | "combined" | "main" | "admin" | "workshop"
   floorView: "all",    // "all" | 4 | 3 | 2 | 1
   evacMode: false,
+  evacScope: "floor", // "floor"(층 전체 분산) | "room"(선택 교실 1개)
   editMode: false,
   zoom: 1,
   undoStack: []
@@ -4406,10 +4416,100 @@ function computeWayfinding(wsGeom) {
   return res;
 }
 
+/* ============================================================================
+ * 🚨 피난 대피 동선 데이터 — Lee가 고칠 때는 이 블록(EVAC)만 수정하세요.
+ * 근거: 피난안내도 사진 10장(교사동=본관동 1~4층 8장, 관리동 2층, 실습동 동편 3층) + Lee 지시.
+ * 교실명은 현재 지도 이름 기준, 동선·비상구·계단 방향은 사진 기준. 좌표는 각 평면도 격자(열 x, 행 y).
+ * 계단 키: st-l=좌측계단, st-c=중앙계단, st-r=우측계단 (방 id 끝부분과 같음).
+ * ========================================================================== */
+const EVAC = {
+  // [본관동] 1층 교실 → 가장 가까운 외부 출입구 (사진: 복도 양 끝 비상구)
+  mainDoors1F: [
+    { name: "좌측 외부 출입구(화장실 옆)", x: 5, y: 3.4 },
+    { name: "중앙 외부 출입구(방송실 앞)", x: 29, y: 3.4 },
+    { name: "1층 중앙홀 출입구", x: 34, y: 3.4 },
+    { name: "우측 외부 출입구(우측계단 앞)", x: 53, y: 1.8 }
+  ],
+  // [본관동] 2~4층: 가장 가까운 계단으로 1층까지 내려온 뒤, 계단 앞 1층 출입구로 (계단 출구 → 경로)
+  mainStairExit1F: {
+    "st-l": { name: "좌측 외부 출입구", pts: [{ x: 5, y: 5.6 }, { x: 5, y: 4.5 }, { x: 5, y: 3.4 }] },
+    "st-c": { name: "중앙홀 외부 출입구", pts: [{ x: 31, y: 5.6 }, { x: 34, y: 5.6 }, { x: 34, y: 3.4 }] },
+    "st-r": { name: "우측 외부 출입구", pts: [{ x: 53, y: 3.6 }, { x: 53, y: 1.8 }] }
+  },
+  // [관리동] 2층 대피도(사진: 복도 양끝 계단·비상구). 1·3·4층은 계단으로 2층에 온 뒤 이 경로를 따라감 (Lee 지시)
+  adminExit2F: {
+    "st-l": { name: "서쪽(좌측계단 옆) 외부 출입구", pts: [{ x: 1, y: 2.5 }, { x: 1, y: 0.5 }, { x: -0.4, y: 0.5 }] },
+    "st-r": { name: "동쪽(우측계단 옆) 외부 출입구", pts: [{ x: 23, y: 2.5 }, { x: 23, y: 0.5 }, { x: 25, y: 0.5 }, { x: 25, y: 1.8 }] }
+  },
+  admin2FWestMaxX: 12,        // 관리동 2층 교실: 중심 x가 이 값보다 작으면 서쪽, 아니면 동쪽 출구
+  // [실습동] 3층 안내도만 있음: 3층은 각 실에서 바로 외부로, 1·2층은 중앙계단으로 3층에 올라가 외부로 (Lee 지시)
+  wsExitLevel: 3,
+  wsBottomRowY: 6,            // 3층에서 y가 이 값 이상인 아래줄 실은 아래쪽(남측) 문으로, 그 외는 위쪽(북측) 문으로 나감
+  wsStairExit3F: { x: 25.5, fromY: 2, outY: -0.7 }, // 3층 중앙계단 → 홀 → 북측 출입구
+  // [층 전체 피난도] 양쪽·3계단 동시 표시 (좌표는 각 건물 격자)
+  floorAll: {
+    main1F: [
+      [{ x: 17, y: 4.5 }, { x: 5, y: 4.5 }, { x: 5, y: 3.4 }],        // 왼쪽 구역 → 좌측 비상구
+      [{ x: 5, y: 6.2 }, { x: 5, y: 3.4 }],                           // 좌측계단 → 좌측 비상구
+      [{ x: 19, y: 4.5 }, { x: 29, y: 4.5 }, { x: 29, y: 3.4 }],      // 가운데(좌) → 중앙 출입구(방송실 앞)
+      [{ x: 31, y: 5.8 }, { x: 34, y: 5.8 }, { x: 34, y: 3.4 }],      // 중앙계단 → 중앙홀 출입구
+      [{ x: 42, y: 2.5 }, { x: 34, y: 2.5 }, { x: 34, y: 3.4 }],      // 가운데(우) → 중앙홀 출입구
+      [{ x: 44, y: 2.5 }, { x: 53, y: 2.5 }, { x: 53, y: 1.8 }],      // 오른쪽 구역 → 우측 비상구
+      [{ x: 53, y: 4.5 }, { x: 53, y: 1.8 }]                          // 우측계단 → 우측 비상구
+    ],
+    mainUpper: [
+      [{ x: 17, y: 4.5 }, { x: 5, y: 4.5 }, { x: 5, y: 5.8 }],        // 왼쪽 구역 → 좌측계단
+      [{ x: 19, y: 4.5 }, { x: 31, y: 4.5 }, { x: 31, y: 5.8 }],      // 가운데(좌) → 중앙계단
+      [{ x: 41, y: 2.5 }, { x: 31, y: 2.5 }, { x: 31, y: 5.8 }],      // 가운데(우) → 중앙계단
+      [{ x: 43, y: 2.5 }, { x: 53, y: 2.5 }, { x: 53, y: 4.0 }]       // 오른쪽 구역 → 우측계단
+    ],
+    admin2F: [
+      [{ x: 11, y: 0.5 }, { x: 1, y: 0.5 }, { x: -0.4, y: 0.5 }],     // 왼쪽 구역 → 서쪽 외부 출입구
+      [{ x: 13, y: 0.5 }, { x: 25, y: 0.5 }, { x: 25, y: 1.8 }]       // 오른쪽 구역 → 동쪽 외부 출입구
+    ],
+    admin1F: [
+      [{ x: 13, y: 5.5 }, { x: 1, y: 5.5 }, { x: 1, y: 7.0 }],        // 왼쪽 구역 → 좌측계단(2층으로)
+      [{ x: 15, y: 5.5 }, { x: 27, y: 5.5 }, { x: 27, y: 7.0 }]       // 오른쪽 구역 → 우측계단(2층으로)
+    ],
+    adminUpper: [
+      [{ x: 11, y: 0.5 }, { x: 1, y: 0.5 }, { x: 1, y: 2.2 }],        // 왼쪽 구역 → 좌측계단(2층으로)
+      [{ x: 13, y: 0.5 }, { x: 23, y: 0.5 }, { x: 23, y: 2.2 }]       // 오른쪽 구역 → 우측계단(2층으로)
+    ]
+  }
+};
+const evacStairKey = st => st.id.replace(/^[a-z]\d-/, "");
+
 // Compute nearest fire evacuation path from state.hereId -> 1차 대피 집결지 (운동장)
 function computeEvacuation(wsGeom) {
   const from = findRoomById(state.hereId);
   const res = { from, steps: [], floorRoutes: {}, combinedRoutes: {}, wsRoutes: {}, campusEvacZone: campusZoneOf(from) };
+  if (state.evacScope === "floor" && state.view !== "workshop" && !(state.view === "campus" && from && from.buildingKey === "workshop")) {
+    const fa = EVAC.floorAll;
+    for (let l = 1; l <= 4; l++) {
+      const mLegs = l === 1 ? fa.main1F : fa.mainUpper;
+      const aLegs = l === 2 ? fa.admin2F : (l === 1 ? fa.admin1F : fa.adminUpper);
+      res.floorRoutes[`main-${l}f`] = mLegs;
+      res.floorRoutes[`admin-${l}f`] = aLegs;
+      res.combinedRoutes[l] = [...mLegs, ...aLegs.map(p => shiftPts(p, COMBINED_ADMIN_OX, adminOyFor(l)))];
+    }
+    const curL = typeof state.floorView === "number" ? state.floorView : null;
+    const v = state.view;
+    res.floorAllLabel = (v === "main" ? "본관동" : v === "admin" ? "관리동" : "본관+관리동") + (curL ? ` ${curL}층` : "") + " 전체 피난도";
+    if (v === "admin") {
+      res.steps.push(curL === 2
+        ? "왼쪽 구역 → 서쪽 외부 출입구 / 오른쪽 구역 → 동쪽 외부 출입구"
+        : "좌·우 계단으로 2층 이동 → 2층 대피도(서쪽·동쪽 외부 출입구)");
+    } else if (curL === 1) {
+      res.steps.push("왼쪽·좌측계단 → 좌측 비상구 / 가운데·중앙계단 → 중앙 출입구 / 오른쪽·우측계단 → 우측 비상구");
+      if (v === "combined") res.steps.push("관리동 1층: 좌·우 계단 → 2층 대피도(서쪽·동쪽 출입구)");
+    } else if (curL && curL >= 2) {
+      res.steps.push(`본관 ${curL}층: 좌측·중앙·우측 3개 계단 분산 → 1층 출입구`);
+      if (v === "combined") res.steps.push(curL === 2 ? "관리동 2층: 서쪽·동쪽 양쪽 출입구" : `관리동 ${curL}층: 좌·우 계단 → 2층 대피도`);
+    } else {
+      res.steps.push("본관 1층: 좌·중앙·우 3방향 / 2~4층: 3개 계단 → 1층", "관리동 2층: 서·동 양쪽 출입구 / 1·3·4층: 2층으로 이동");
+    }
+    return res;
+  }
   if (!from) {
     res.steps.push("현위치를 선택하면 최단 피난 동선이 표시됩니다 → 운동장(1차 대피 집결지)으로 대피하세요.");
     return res;
@@ -4420,75 +4520,70 @@ function computeEvacuation(wsGeom) {
       : `${from.room.name} 출구로 즉시 나와 운동장(1차 대피 집결지)으로 대피`);
     return res;
   }
+  const bk = from.buildingKey, lvl = from.floor.level, floors = state.data[bk].floors;
+  const floorAt = l => floors.find(f => f.level === l);
+  // 한 층의 동선 저장 (관리동은 통합 보기용 좌표 이동 포함)
+  const leg = (f, pts) => {
+    res.floorRoutes[f.id] = pts;
+    res.combinedRoutes[f.level] = bk === "admin" ? shiftPts(pts, COMBINED_ADMIN_OX, adminOyFor(f.level)) : pts;
+  };
+  const down = n => Array.from({ length: n + 1 }, (_, i) => `${lvl - i}층`).join("→");
 
-  if (from.buildingKey === "main") {
-    if (from.floor.level === 1) {
-      // Nearest of 4 exterior exits on 본관동 1층
-      const exits = [
-        { name: "좌측 외부 출입구(화장실 옆)", x: 5, y: 3.4 },
-        { name: "중앙 외부 출입구(방송실 앞)", x: 29, y: 3.4 },
-        { name: "1층 중앙홀 출입구", x: 34, y: 3.4 },
-        { name: "우측 외부 출입구(우측계단 앞)", x: 53, y: 1.8 }
-      ];
+  if (bk === "main") {
+    if (lvl === 1) {
       const rc = roomCenter(from.room);
-      const best = exits.slice().sort((a, b) => Math.abs(a.x - rc.x) - Math.abs(b.x - rc.x))[0];
+      const best = EVAC.mainDoors1F.slice().sort((a, b) => Math.abs(a.x - rc.x) - Math.abs(b.x - rc.x))[0];
       const cy1 = corridorYFor("main", from.floor, rc.x);
       const cy2 = best.x < 30 ? 4.5 : 2.5;
       const pts = [roomDoorAnchor(from.room, cy1), { x: rc.x, y: cy1 }];
       if (Math.abs(cy1 - cy2) > 0.1) pts.push({ x: 31, y: cy1 }, { x: 31, y: cy2 });
       pts.push({ x: best.x, y: cy2 }, { x: best.x, y: best.y });
-      res.floorRoutes[from.floor.id] = pts;
-      res.combinedRoutes[1] = pts;
-      res.steps.push(`본관동 1층 복도 → 가장 가까운 ${best.name}로 즉시 탈출`, "운동장(1차 대피 집결지)으로 신속 집결");
+      leg(from.floor, pts);
+      res.steps.push("복도", best.name);
     } else {
       const st = findNearestStair(from.floor, from.room);
-      res.steps.push(`가장 가까운 ${st ? st.name : "계단"}으로 1층 대피 (EV 사용금지!)`, "1층 외부 출입구 탈출 → 운동장(1차 대피 집결지) 집결");
-      if (st) {
-        const pts = buildCorridorPath("main", from.floor, from.room, st);
-        res.floorRoutes[from.floor.id] = pts;
-        res.combinedRoutes[from.floor.level] = pts;
-      }
+      const ex = EVAC.mainStairExit1F[evacStairKey(st)];
+      const rcx = roomCenter(from.room).x;
+      // 왼쪽 날개 교실 → 중앙계단: 오른쪽 날개 복도(y2.5)로 올라갔다 내려오지 않고 왼쪽 복도(y4.5)로 곧장
+      leg(from.floor, (evacStairKey(st) === "st-c" && rcx < 30)
+        ? [roomDoorAnchor(from.room, 4.5), { x: rcx, y: 4.5 }, { x: 31, y: 4.5 }, { x: 31, y: 5.6 }]
+        : buildCorridorPath("main", from.floor, from.room, st));
+      leg(floorAt(1), ex.pts);
+      res.steps.push("복도", `${st.name} (${down(lvl - 1)}, EV 사용금지)`, `1층 ${ex.name}`);
     }
-  } else if (from.buildingKey === "admin") {
-    const ox = COMBINED_ADMIN_OX, oy = adminOyFor(from.floor.level);
-    if (from.floor.level === 1) {
-      const ent = from.floor.rooms.find(r => r.id === "a1-ent");
-      res.steps.push("관리동 1층 복도 → 관리동 현관(주출입구) 즉시 탈출", "운동장(1차 대피 집결지)으로 집결");
-      if (ent) {
-        const pts = buildCorridorPath("admin", from.floor, from.room, ent);
-        res.floorRoutes[from.floor.id] = pts;
-        res.combinedRoutes[1] = shiftPts(pts, ox, oy);
-      }
-    } else if (from.floor.level === 2) {
-      // 2층은 서쪽·동쪽 외부 출입구로 바로 대피 가능 (피난안내도 반영!)
+  } else if (bk === "admin") {
+    if (lvl === 2) {
       const rc = roomCenter(from.room);
-      const goLeft = rc.x < 12;
-      const exitX = goLeft ? 0.8 : 25.0;
-      const pts = [roomDoorAnchor(from.room, 0.5), { x: rc.x, y: 0.5 }, { x: exitX, y: 0.5 }, goLeft ? { x: -0.4, y: 0.5 } : { x: 25.0, y: 1.8 }];
-      res.floorRoutes[from.floor.id] = pts;
-      res.combinedRoutes[2] = shiftPts(pts, ox, oy);
-      res.steps.push(`관리동 2층 복도 → ${goLeft ? "서쪽(이사장실 옆)" : "동쪽(우측계단 옆)"} 외부 출입구로 즉시 탈출`, "운동장(1차 대피 집결지)으로 집결");
+      const ex = EVAC.adminExit2F[rc.x < EVAC.admin2FWestMaxX ? "st-l" : "st-r"];
+      const west = ex === EVAC.adminExit2F["st-l"];
+      leg(from.floor, [roomDoorAnchor(from.room, 0.5), { x: rc.x, y: 0.5 }, ...ex.pts.slice(west ? 1 : 2)]);
+      res.steps.push("복도", `2층 대피도: ${ex.name}`);
     } else {
       const st = findNearestStair(from.floor, from.room);
-      res.steps.push(`관리동 ${from.floor.label} ${st ? st.name : "계단"}으로 1·2층 외부 출입구 대피`, "운동장(1차 대피 집결지)으로 집결");
-      if (st) {
-        const pts = buildCorridorPath("admin", from.floor, from.room, st);
-        res.floorRoutes[from.floor.id] = pts;
-        res.combinedRoutes[from.floor.level] = shiftPts(pts, ox, oy);
-      }
+      const ex = EVAC.adminExit2F[evacStairKey(st)];
+      leg(from.floor, buildCorridorPath("admin", from.floor, from.room, st));
+      leg(floorAt(2), ex.pts);
+      res.steps.push("복도", lvl === 1
+        ? `${st.name} (1층→2층 올라감)`
+        : `${st.name} (${down(lvl - 2)}, 2층으로 내려옴)`, `2층 대피도를 따라 ${ex.name}`);
     }
-  } else if (from.buildingKey === "workshop") {
-    if (from.floor.level === 1) {
-      const x = wsExtDoorX(from.room);
-      const w = from.room.wing === "wedge" ? "straight" : from.room.wing;
-      res.steps.push("실습동 1층 가장 가까운 상단 외부 출입문으로 즉시 탈출", "운동장(1차 대피 집결지)으로 집결");
-      if (wsGeom) {
-        res.wsRoutes[from.floor.id] = [wsRoomAnchor(from.floor, from.room, wsGeom), wsToStagePt(w, x, -0.7, wsGeom)];
-      }
+  } else if (bk === "workshop") {
+    const top = floorAt(EVAC.wsExitLevel);
+    if (lvl === EVAC.wsExitLevel) {
+      const w = from.room.wing === "wedge" ? "wedge" : from.room.wing;
+      const c = roomCenter(from.room), x = w === "wedge" ? 0.5 : c.x;
+      const south = from.room.y >= EVAC.wsBottomRowY;
+      if (wsGeom) res.wsRoutes[from.floor.id] = [wsRoomAnchor(from.floor, from.room, wsGeom), wsToStagePt(w, x, south ? state.data.workshop.rows + 0.7 : -0.7, wsGeom)];
+      res.steps.push(`실 출입문 → ${south ? "남측" : "북측"} 외부 비상구로 바로 나감`);
     } else {
       const st = from.floor.rooms.find(r => r.type === "stair");
-      res.steps.push(`실습동 ${from.floor.label} 중앙계단으로 1층 대피`, "1층 홀 외부 출입구 탈출 → 운동장(1차 대피 집결지) 집결");
-      if (wsGeom && st) res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, st, wsGeom);
+      const st3 = top.rooms.find(r => r.type === "stair");
+      if (wsGeom) {
+        res.wsRoutes[from.floor.id] = buildWsFloorRoutePx(from.floor, from.room, st, wsGeom);
+        const e = EVAC.wsStairExit3F;
+        res.wsRoutes[top.id] = [wsRoomAnchor(top, st3, wsGeom), wsToStagePt("straight", e.x, e.fromY, wsGeom), wsToStagePt("straight", e.x, e.outY, wsGeom)];
+      }
+      res.steps.push(`복도 → ${st.name}`, `${lvl}층→${EVAC.wsExitLevel}층 올라감`, `${EVAC.wsExitLevel}층 홀 → 북측 외부 출입구`);
     }
   }
   return res;
@@ -4620,6 +4715,35 @@ function renderFloorTabs() {
   });
 }
 
+// 건물·층·교실 선택기 (선택 = 현위치 지정 → 대피 동선 재계산)
+const EVAC_BLDS = [["main", "본관동(교사동)"], ["admin", "관리동"], ["workshop", "실습동"]];
+function renderEvacPick() {
+  const h = findRoomById(state.hereId);
+  const isFloorAll = state.evacScope === "floor" && state.view !== "workshop";
+  const bk = (isFloorAll && (state.view === "main" || state.view === "admin"))
+    ? state.view
+    : (h && h.buildingKey !== "campus" ? h.buildingKey : "main");
+  const floors = state.data[bk].floors.slice().sort((x, y) => x.level - y.level);
+  const fl = (isFloorAll && typeof state.floorView === "number" && floors.find(f => f.level === state.floorView))
+    || (h && h.buildingKey === bk ? h.floor : floors[0]);
+  const opt = (v, t, s) => `<option value="${escapeAttr(v)}"${s ? " selected" : ""}>${escapeHtml(t)}</option>`;
+  document.getElementById("evBld").innerHTML = EVAC_BLDS.map(([k, n]) => opt(k, n, k === bk)).join("");
+  document.getElementById("evFl").innerHTML = floors.map(f => opt(f.id, f.label, f.id === fl.id)).join("");
+  const floorOpt = bk !== "workshop" ? [opt("__floor__", "📋 층 전체 피난도 (양쪽·전 계단)", isFloorAll)] : [];
+  document.getElementById("evRm").innerHTML = [
+    ...floorOpt,
+    ...fl.rooms.filter(r => r.type !== "ev").map(r => opt(r.id, r.name, !isFloorAll && h && r.id === h.room.id))
+  ].join("");
+}
+function evacJumpToHere() {
+  const h = findRoomById(state.hereId);
+  if (!h || h.buildingKey === "campus") { state.view = "campus"; }
+  else if (h.buildingKey === "workshop") { state.view = "workshop"; state.floorView = h.floor.level; }
+  else { state.view = "combined"; state.floorView = h.floor.level; }
+  renderAll();
+}
+function evacSetHere(room) { state.evacScope = "room"; state.hereId = room.id; saveState(); evacJumpToHere(); }
+
 function renderBanners(wf, evac) {
   const evacPanel = document.getElementById("evacPanel");
   const guideBanner = document.getElementById("guideBanner");
@@ -4627,11 +4751,12 @@ function renderBanners(wf, evac) {
   if (state.evacMode) {
     evacPanel.classList.add("visible");
     guideBanner.classList.remove("visible");
-    const fromLabel = evac.from
-      ? (evac.from.buildingKey === "campus" ? evac.from.room.name : `${evac.from.building.name} ${evac.from.floor.label} ${evac.from.room.name}`)
-      : "현위치";
+    const fromLabel = evac.floorAllLabel
+      ? evac.floorAllLabel
+      : (evac.from ? (evac.from.buildingKey === "campus" ? evac.from.room.name : `${evac.from.building.name} ${evac.from.floor.label} ${evac.from.room.name}`) : "현위치");
+    renderEvacPick();
     document.getElementById("evacSteps").innerHTML = [
-      `<span class="guide-badge from">📍 ${escapeHtml(fromLabel)}</span>`,
+      `<span class="guide-badge from">${evac.floorAllLabel ? "📋" : "📍"} ${escapeHtml(fromLabel)}</span>`,
       ...evac.steps.map(s => `<span class="guide-arrow">→</span><span>${escapeHtml(s)}</span>`),
       `<span class="guide-arrow">→</span><span class="guide-badge to">🏃 운동장 집결</span>`
     ].join("");
@@ -5887,7 +6012,7 @@ function openRoomModal(bKey, floor, room) {
       showToast(`현위치를 "${b.name} ${floor.label} ${room.name}"으로 설정했습니다.`);
     };
     document.getElementById("mEvacFrom").onclick = () => {
-      state.hereId = room.id; state.evacMode = true; saveState(); closeModal(); renderAll();
+      state.evacScope = "room"; state.hereId = room.id; state.evacMode = true; saveState(); closeModal(); renderAll();
     };
     document.getElementById("mSetTarget").onclick = () => {
       state.evacMode = false; state.targetId = room.id; closeModal(); renderAll();
@@ -6087,15 +6212,35 @@ searchClear.addEventListener("click", () => { searchInput.value = ""; updateSear
 document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) searchDropdown.classList.remove("open"); });
 
 document.getElementById("hereStatus").onclick = openHerePickerModal;
-document.getElementById("btnEvacToggle").onclick = () => { state.evacMode = !state.evacMode; renderAll(); };
+document.getElementById("btnEvacToggle").onclick = () => { state.evacMode = !state.evacMode; if (state.evacMode) state.evacScope = "floor"; renderAll(); };
 document.getElementById("btnEvacClose").onclick = () => { state.evacMode = false; renderAll(); };
 document.getElementById("btnEvacCampus").onclick = () => { state.view = "campus"; renderAll(); };
 document.getElementById("btnEvacHereFloor").onclick = () => {
-  const h = findRoomById(state.hereId);
-  if (!h || h.buildingKey === "campus") { state.view = "campus"; }
-  else if (h.buildingKey === "workshop") { state.view = "workshop"; state.floorView = h.floor.level; }
-  else { state.view = "combined"; state.floorView = h.floor.level; }
-  renderAll();
+  state.evacScope = "floor";
+  if (state.view === "campus") evacJumpToHere();
+  else renderAll();
+};
+document.getElementById("evBld").onchange = e => {
+  const bk = e.target.value;
+  if (bk !== "workshop" && state.evacScope === "floor") { state.view = bk; state.floorView = bk === "admin" ? 2 : 1; renderAll(); return; }
+  evacSetHere(state.data[bk].floors.slice().sort((x, y) => x.level - y.level)[0].rooms.find(r => r.type !== "ev"));
+};
+document.getElementById("evFl").onchange = e => {
+  const bk = document.getElementById("evBld").value;
+  const f = state.data[bk].floors.find(x => x.id === e.target.value);
+  if (bk !== "workshop" && state.evacScope === "floor") { state.view = state.view === "combined" ? "combined" : bk; state.floorView = f.level; renderAll(); return; }
+  evacSetHere(f.rooms.find(r => r.type !== "ev"));
+};
+document.getElementById("evRm").onchange = e => {
+  if (e.target.value === "__floor__") {
+    const bk = document.getElementById("evBld").value;
+    const f = state.data[bk].floors.find(x => x.id === document.getElementById("evFl").value);
+    state.evacScope = "floor";
+    if (state.view === "campus" || state.view === "workshop") state.view = bk;
+    if (f) state.floorView = f.level;
+    renderAll(); return;
+  }
+  evacSetHere(findRoomById(e.target.value).room);
 };
 
 document.getElementById("btnEditToggle").onclick = () => {
